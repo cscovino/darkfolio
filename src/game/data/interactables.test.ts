@@ -55,14 +55,14 @@ describe('INTERACTABLES dialog pools', () => {
   });
 });
 
-describe('lamp toggle rows (D-13/D-14)', () => {
+describe('lamp toggle rows', () => {
   it('are exactly the three LIGHTS lamp ids with verb TOGGLE and no dialog data', () => {
     const toggleIds = INTERACTABLES.filter((o) => o.verb === 'TOGGLE')
       .map((o) => o.id)
       .toSorted();
 
     expect(toggleIds).toEqual(['bedroom-lamp', 'living-lamp', 'office-lamp']);
-    // id unification: TOGGLE ids == LIGHTS kind-'lamp' ids — no mapping table (D-13).
+    // id unification: TOGGLE ids == LIGHTS kind-'lamp' ids — no mapping table.
     expect(toggleIds).toEqual(
       LIGHTS.filter((l) => l.kind === 'lamp')
         .map((l) => l.id)
@@ -78,7 +78,7 @@ describe('lamp toggle rows (D-13/D-14)', () => {
   });
 
   it('pins the living rect literal and derives office/bedroom from LIGHTS centres', () => {
-    // Living: Phase-3 stored top-left literal; its centre (520,328) sits 4px off
+    // Living: stored top-left literal; its centre (520,328) sits 4px off
     // the LIGHTS centre (520,324) by design — EXCLUDED from centre equality below.
     expect(row('living-lamp').rect).toEqual({ x: 512, y: 320, w: 16, h: 16 });
     // Office + bedroom: top-left == LIGHTS centre − 8, derived in-test (coordinate contract).

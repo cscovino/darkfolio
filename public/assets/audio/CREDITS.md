@@ -1,9 +1,8 @@
 # Audio credits — Darkfolio
 
-Mechanically compiled from the `chosen:` column of
-`.planning/phases/05-audio/AUDIO-MANIFEST.md` — that manifest is the source of
-truth. Fill `chosen:` there and regenerate this file; do not hand-edit it here.
-There is no in-game credits surface by design.
+Mechanically compiled from the audio manifest's `chosen:` column. Fill
+`chosen:` there and regenerate this file; do not hand-edit it here. There is no
+in-game credits surface by design.
 
 Where a row still reads PENDING, the file has not been picked/dropped yet.
 Sources are limited to freesound.org, opengameart.org and tabletaopaudio.com.

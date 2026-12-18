@@ -23,8 +23,8 @@ export const TORCH_LOBE_OFFSET = 20;
 export const TORCH_LOBE_SCALE = 0.7;
 export const TORCH_LOBE_ALPHA = 0.5;
 
-// D-15: pool-fade + bulb-darken window for a lamp flip (midpoint of the 0.2–0.3 s
-// band; UAT-tunable). Kept separate from the room-crossfade FADE_MS.
+// Pool-fade + bulb-darken window for a lamp flip (midpoint of the 0.2–0.3 s
+// band). Kept separate from the room-crossfade FADE_MS.
 export const LAMP_TOGGLE_MS = 250;
 
 const WARM = 0xffa500;

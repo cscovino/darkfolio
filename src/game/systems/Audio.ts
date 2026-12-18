@@ -36,7 +36,7 @@ export type AudioManager = {
 // The concrete sounds (WebAudio, HTML5 and NoAudio alike) all provide these,
 // but the shipped .d.ts keeps setVolume off the BaseSound abstraction — the
 // engine-scoped cast below is the one place that bridges the gap, so scene
-// handle use stays type-clean (same class as plan 01's manager-volume fix).
+// handle use stays type-clean.
 export type LoopHandle = {
   readonly key: string;
   readonly isPlaying: boolean;
@@ -86,7 +86,7 @@ function createEngine(
   let proofOfLife = false;
   let started = false;
 
-  // D-04: an audio file that never loaded is simply absent from the cache, so
+  // An audio file that never loaded is simply absent from the cache, so
   // every call site below no-ops instead of throwing.
   function loaded(key: string): boolean {
     return sound.game.cache.audio.exists(key);
@@ -120,7 +120,7 @@ function createEngine(
     oneshots.get(key)?.stop();
   }
 
-  // Retained-loop API for the proximity surfaces (D-21/D-22): one instance per
+  // Retained-loop API for the proximity surfaces: one instance per
   // key, started exactly once per radius-entry. While one is live, a repeat
   // call returns it without replaying, so a dwelling player never hears a
   // restart; nothing at all starts audibly while muted — the scene's
@@ -144,7 +144,7 @@ function createEngine(
       proximityLoops.delete(handle.key);
     }
     // destroy() stops the sound and marks the instance for removal from the
-    // manager's array — stop-and-drop, never park a silent instance (T-5-09).
+    // manager's array — stop-and-drop, never park a silent instance.
     handle.destroy();
   }
 
@@ -171,7 +171,7 @@ function createEngine(
       return;
     }
     // Un-mute resumes in place before the fade-up, so the bed returns
-    // mid-position instead of restarting (D-27).
+    // mid-position instead of restarting.
     for (const loop of loops) {
       if (loop.isPaused) loop.resume();
     }

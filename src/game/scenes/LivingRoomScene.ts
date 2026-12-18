@@ -59,10 +59,10 @@ import { surfaceAt } from '@/systems/surfaces';
 import { incrementVisit, variantFor } from '@/systems/variants';
 import Phaser from 'phaser';
 
-// Stable across sessions: the house settles the same way every load (D-11).
+// Stable across sessions: the house settles the same way every load.
 const CREAK_SEED = hashSeed('house-creaks');
 
-// D-22: attract-ring cadence — the burst LENGTH is the 2–3 s phone_ring file,
+// Attract-ring cadence — the burst LENGTH is the 2–3 s phone_ring file,
 // the GAP is this timer period; gap >> file so bursts never machine-gun.
 const PHONE_BURST_GAP_MS = 6000;
 
@@ -108,7 +108,7 @@ export class LivingRoomScene extends Phaser.Scene {
   private prevPy = 0;
   private creakIndex = 0;
   private creakDueAt = 0;
-  // Registry rows are the only proximity-audio geometry source (T-5-11): the
+  // Registry rows are the only proximity-audio geometry source: the
   // badge and the loops read the SAME rects through the SAME reach math.
   private tvDef = defById('tv');
   private tvLoop: LoopHandle | null = null;
@@ -228,7 +228,7 @@ export class LivingRoomScene extends Phaser.Scene {
       this.player.getFacing(),
     );
 
-    // D-17: steps ride measured displacement, and this block sits above the
+    // Steps ride measured displacement, and this block sits above the
     // gliding early-return so a glide-carried player steps too.
     const moved = Math.hypot(
       this.player.x - this.prevPx,
@@ -245,7 +245,7 @@ export class LivingRoomScene extends Phaser.Scene {
       this.audio.stopKey('footstep_soft');
     }
 
-    // D-11: the house settles on its own clock — due-check on the accumulated
+    // The house settles on its own clock — due-check on the accumulated
     // litElapsed, at most one creak per frame, gaps replay identically.
     if (this.litElapsed >= this.creakDueAt) {
       // Max bus level: the distance filter makes them sit low by design, and
@@ -258,10 +258,10 @@ export class LivingRoomScene extends Phaser.Scene {
         this.litElapsed + creakDelayMs(CREAK_SEED, this.creakIndex);
     }
 
-    // D-21: TV static rides the badge's own reach math — audible before the
+    // TV static rides the badge's own reach math — audible before the
     // badge reads as the affordance, ramping 0 at the REACH edge to full one
     // tile inside. This block sits above the gliding return, so proximity
-    // loops are mode-transparent: no ducking for dialogs or overlays (D-10).
+    // loops are mode-transparent: no ducking for dialogs or overlays.
     const audioBody: Rect = {
       x: this.player.x - 16,
       y: this.player.y - 16,
@@ -278,7 +278,7 @@ export class LivingRoomScene extends Phaser.Scene {
       this.audio.stopLoop(this.tvLoop);
       this.tvLoop = null;
     }
-    // D-22: the phone attract-rings while the player loiters in radius —
+    // The phone attract-rings while the player loiters in radius —
     // immediate first burst on entry, then the timer keeps the ~6 s gap.
     // Created once per entry, destroyed on exit (cueTimer discipline); the
     // SHUTDOWN sweep's removeAllEvents already reaps it otherwise.
@@ -296,7 +296,7 @@ export class LivingRoomScene extends Phaser.Scene {
       this.phoneBurstTimer = null;
     }
 
-    // JustDown edges kill OS key-repeat (D-29); read before the glide gate so
+    // JustDown edges kill OS key-repeat; read before the glide gate so
     // a press during a glide is consumed, not buffered.
     const eDown = Phaser.Input.Keyboard.JustDown(this.keyE);
     const escDown = Phaser.Input.Keyboard.JustDown(this.keyEsc);
@@ -306,9 +306,8 @@ export class LivingRoomScene extends Phaser.Scene {
     if (this.gliding) return;
 
     if (this.mode === 'typing') {
-      // D-23 revised at retest: type_blip ships as a multi-second typing
-      // texture, so it rides one retained loop for the whole run — TV shape:
-      // re-armed after a mute, never stacked per character.
+      // type_blip is a multi-second typing texture, so it rides one retained
+      // loop for the whole run — re-armed after a mute, never stacked.
       if (!this.blipLoop) {
         this.blipLoop = this.audio.startLoop('type_blip', SFX_VOL);
       }
@@ -338,7 +337,7 @@ export class LivingRoomScene extends Phaser.Scene {
     }
 
     // handoff/overlay/paused skip this whole block: no handleInput, no door
-    // check, velocity stays zeroed (D-27/D-28).
+    // check, velocity stays zeroed.
     if (this.mode === 'idle' || this.mode === 'prompt') {
       const keys = {
         left: this.cursors.left.isDown || this.wasd.A.isDown,
@@ -371,7 +370,7 @@ export class LivingRoomScene extends Phaser.Scene {
       if (near) {
         this.ui.showBadge(near);
         this.mode = 'prompt';
-        // D-14: dialog objects (both fields present) type; toggles flip a switch.
+        // Dialog objects (both fields present) type; toggles flip a switch.
         if (eDown) {
           if (isDialogRow(near)) this.startInteraction(near);
           else this.toggleLampPress(near);
@@ -399,7 +398,7 @@ export class LivingRoomScene extends Phaser.Scene {
 
   private startGlide(door: DoorDef, side: DoorSide): void {
     this.gliding = true;
-    this.audio.play('door_creak'); // D-19: hinge creak on departure only, no arrival thud
+    this.audio.play('door_creak'); // hinge creak on departure only, no arrival thud
     this.ui.hideBadge();
     this.player.setVelocity(0, 0);
     const body = this.player.body as Phaser.Physics.Arcade.Body;
@@ -423,7 +422,7 @@ export class LivingRoomScene extends Phaser.Scene {
     });
   }
 
-  // D-14/D-15: a switch is a switch — flip the state, clack, fade the light.
+  // A switch is a switch — flip the state, clack, fade the light.
   // No dialog, no visit count, no mode change, no movement lock; the badge
   // legitimately stays while in reach and the next frame re-shows it.
   // Re-toggle is immediate because nothing gates it.
@@ -434,14 +433,14 @@ export class LivingRoomScene extends Phaser.Scene {
   }
 
   // The toggle branch above is the only guard: a row reaching here provably
-  // carries both dialog fields, so the call sites stay total (PATTERNS ripple).
+  // carries both dialog fields, so the call sites stay total.
   private startInteraction(obj: DialogDef): void {
-    // D-22: the ANSWER press rings immediately with the dialog; the attract
+    // The ANSWER press rings immediately with the dialog; the attract
     // burst continues independently while the player stays in radius.
     if (obj.id === 'phone') this.audio.play('phone_ring');
     this.activeObject = obj;
-    // Exactly one increment per E press, on the press itself (D-19); the same
-    // N picks both the dialog variant and the overlay status line (D-18).
+    // Exactly one increment per E press, on the press itself; the same
+    // N picks both the dialog variant and the overlay status line.
     const n = incrementVisit(obj.id);
     this.dialogText = variantFor(n, obj.dialogPool);
     this.statusLine = obj.statusPool ? variantFor(n, obj.statusPool) : '';
@@ -471,8 +470,8 @@ export class LivingRoomScene extends Phaser.Scene {
     this.mode = stateAfterTyping(obj.overlay !== undefined);
 
     if (this.mode === 'paused') {
-      // Dialog-only beat (D-04): blink the end cue while the pause runs, then
-      // slide out on its own — no keypress, no overlay (D-03).
+      // Dialog-only beat: blink the end cue while the pause runs, then
+      // slide out on its own — no keypress, no overlay.
       this.ui.dialogBox.setY(0); // killTweensOf above may have stopped the slide-in short
       this.ui.showEndCue();
       this.cueTimer = this.time.addEvent({
@@ -484,14 +483,14 @@ export class LivingRoomScene extends Phaser.Scene {
       return;
     }
 
-    // Host beat (D-01): let the completed line settle before it slides away.
+    // Host beat: let the completed line settle before it slides away.
     this.ui.dialogBox.setY(0);
     this.time.delayedCall(READ_HOLD_MS, () => this.handoffToOverlay(obj));
   }
 
   private handoffToOverlay(obj: InteractableDef): void {
     if (this.mode !== 'handoff') return;
-    // D-20: the boot lands on the handoff tween itself — dialog retreats, the
+    // The boot lands on the handoff tween itself — dialog retreats, the
     // panel is told to rise — so an E-skip during typing can never clip it.
     // Only the CRT host boots; bookshelf/phone get no extra noise.
     if (obj.id === 'computer') this.audio.play('computer_boot');
@@ -511,7 +510,7 @@ export class LivingRoomScene extends Phaser.Scene {
           }),
         );
         // The panel slides up for SLIDE_IN_MS of CSS; the mode gate swallows
-        // every press until it lands (D-29).
+        // every press until it lands.
         this.time.delayedCall(SLIDE_IN_MS, () => {
           if (this.mode === 'handoff') this.mode = 'overlay';
         });
@@ -531,7 +530,7 @@ export class LivingRoomScene extends Phaser.Scene {
     );
   }
 
-  // D-25/D-26/D-27: the M key and the corner icon are the only two fingers on
+  // The M key and the corner icon are the only two fingers on
   // this trigger, so click and key can never desync.
   private toggleMuteAndRepaint(): void {
     this.audio.toggleMute();

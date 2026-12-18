@@ -233,7 +233,7 @@ export class LightLayer {
   }
 
   // Re-targets from the CURRENT factor, so a mid-fade re-toggle reverses
-  // latest-wins with zero tween bookkeeping (D-14's immediate flip).
+  // latest-wins with zero tween bookkeeping.
   toggleLamp(id: string): void {
     const entry = this.pools.find((p) => p.light.id === id);
     if (!entry || !entry.bulb) return;
@@ -313,7 +313,7 @@ export class LightLayer {
       }
       const brightness = brightnessAt(entry.seed, elapsed, entry.light.kind);
       // The flicker clock keeps advancing behind a zero factor: parked at
-      // brightness × 0 = 0, not restarted (D-15's amendment to D-12).
+      // brightness × 0 = 0, not restarted.
       entry.tint.setAlpha(TINT_ALPHA * brightness * entry.factor);
       if (entry.factor >= 0.01) {
         this.veil.stamp(entry.key, undefined, entry.light.x, entry.light.y, {

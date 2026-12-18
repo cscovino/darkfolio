@@ -111,7 +111,7 @@ describe('office dense layout', () => {
     expectClearOfSolids(OFFICE_LAYOUT, { x: 64, y: 144, w: 48, h: 80 });
   });
 
-  it('places the dense office set with its phase-3 hosts', () => {
+  it('places the dense office set', () => {
     expect(OFFICE_LAYOUT.solids.length).toBeGreaterThanOrEqual(8);
     expect(hasSolid(OFFICE_LAYOUT, 200, 30, 20, 14, 0x3d3d3d)).toBe(true);
     expect(hasSolid(OFFICE_LAYOUT, 24, 72, 16, 64, 0x3d2f1f)).toBe(true);
@@ -252,7 +252,7 @@ describe('veil regions', () => {
 });
 
 describe('bedroom dense layout', () => {
-  it('places the dense bedroom set with its phase-3 phone host', () => {
+  it('places the dense bedroom set', () => {
     expect(BEDROOM_LAYOUT.solids.length).toBeGreaterThanOrEqual(6);
     expect(hasSolid(BEDROOM_LAYOUT, 56, 56, 48, 80, 0x4a3729)).toBe(true);
     expect(hasSolid(BEDROOM_LAYOUT, 96, 30, 8, 6, 0x555555)).toBe(true);

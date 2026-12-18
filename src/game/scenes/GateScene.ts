@@ -13,7 +13,7 @@ export class GateScene extends Phaser.Scene {
   }
 
   preload(): void {
-    // D-04: a sound that isn't there costs one console line and nothing else —
+    // A sound that isn't there costs one console line and nothing else —
     // boot continues and every later play() for that key no-ops.
     this.load.on('loaderror', (file: Phaser.Loader.File) => {
       console.warn(`audio: missing ${file.url}`);
@@ -96,7 +96,7 @@ export class GateScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    // D-09: this press is the user gesture the autoplay policy needs, so the
+    // This press is the user gesture the autoplay policy needs, so the
     // bed starts here and nowhere else. The loops ride the global SoundManager
     // into the next scene.
     this.input.keyboard?.once('keydown', () => {

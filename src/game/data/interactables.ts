@@ -73,7 +73,7 @@ export const INTERACTABLES: InteractableDef[] = [
     ],
   },
   // Layout solids are centre-anchored; stored as true top-left like the computer
-  // (472,264 centre -> 464,256) so the UI-SPEC badge anchor (472,248) holds.
+  // (472,264 centre -> 464,256) so the badge anchor (472,248) holds.
   {
     id: 'tv',
     room: 'living',
@@ -87,9 +87,9 @@ export const INTERACTABLES: InteractableDef[] = [
     ],
   },
   // Lamp hit rects are the LIGHTS centres converted to top-left (centre − 8); the
-  // ids equal the LIGHTS ids so no mapping table exists to drift (D-13). The
-  // living rect keeps its Phase-3 stored literal {512,320}. Toggle rows are pure
-  // data for the badge/reach checks: no speakerTag/dialogPool (retired, D-14).
+  // ids equal the LIGHTS ids so no mapping table exists to drift. The living
+  // rect keeps its stored literal {512,320}. Toggle rows carry no dialog data
+  // (no speakerTag/dialogPool) and exist only for the badge/reach checks.
   {
     id: 'living-lamp',
     room: 'living',

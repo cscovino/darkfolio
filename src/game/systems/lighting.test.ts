@@ -106,7 +106,7 @@ describe('wallShadows', () => {
 describe('wallShadows wide-angle coverage', () => {
   const bedroomNorth = [{ x: 0, y: 240, w: 320, h: 16 }];
 
-  it('shadows the yard behind the 320px bedroom north wall (G-04-1)', () => {
+  it('shadows the yard behind the 320px bedroom north wall', () => {
     const quads = wallShadows({ x: 128, y: 272 }, 88, bedroomNorth);
     expect(quads.some((q) => pointInPolygon({ x: 128, y: 185 }, q))).toBe(true);
     expect(quads.some((q) => pointInPolygon({ x: 52, y: 228 }, q))).toBe(true);
@@ -286,7 +286,7 @@ describe('regionAlpha', () => {
   });
 });
 
-describe('torch stays steady (D-16)', () => {
+describe('torch stays steady', () => {
   const lightSrc = readFileSync(
     join(process.cwd(), 'src/game/objects/Light.ts'),
     'utf8',
@@ -304,9 +304,9 @@ describe('torch stays steady (D-16)', () => {
     expect(start).toBeGreaterThanOrEqual(0);
     const zones = lightSrc.slice(start, lightSrc.indexOf('YARD_RECT', start));
     expect(zones).toContain('regionAlpha(fade, elapsed, current, zone.id)');
-    // The shared bands derive their level through the fade too (D-04 amendment).
+    // The shared bands derive their level through the fade too.
     expect(zones).toContain('seamStripAlpha');
-    // D-04: the yard keeps the literal level — VEIL_ALPHA and the pools loop
+    // The yard keeps the literal level — VEIL_ALPHA and the pools loop
     // header also appear before this anchor (imports, destroy()), so both
     // lookups need the fromIndex.
     const literal = lightSrc.slice(

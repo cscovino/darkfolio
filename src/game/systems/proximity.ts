@@ -15,7 +15,7 @@ function axisGaps(a: Rect, b: Rect): { x: number; y: number } {
 
 /**
  * The badge's own rect-gap distance, shared by the E-badge gate and the
- * proximity audio (D-21/D-22: the audible promise matches the visible
+ * proximity audio: the audible promise matches the visible
  * affordance because both read this one arithmetic path).
  */
 export function gapDistance(objRect: Rect, playerRect: Rect): number {

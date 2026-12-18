@@ -1,4 +1,4 @@
-// Lamp on/off is in-memory ONLY (D-16): no browser-storage surface, no import of
+// Lamp on/off is in-memory ONLY: no browser-storage surface, no import of
 // one. Reload returns all-on because absent keys read on — the default needs no
 // init loop. Shape mirrors variants.ts (module-level map + resettable).
 let lampOn: Record<string, boolean> = {};

@@ -2,7 +2,7 @@ import type { Rect, RoomId, RoomZone } from '@/systems/currentRoom';
 import type { DoorDef } from '@/systems/doorGlide';
 
 // Anchor convention: RoomLayout walls/solids/decor tuples are CENTER-anchored (x,y = rect center,
-// matching Phase 1's add.rectangle usage); DoorDef zone/gap rects, lane rects, and rest-body rects
+// matching the scene's add.rectangle usage); DoorDef zone/gap rects, lane rects, and rest-body rects
 // are TOP-LEFT (x,y = min corner).
 
 export const TILE = 16;

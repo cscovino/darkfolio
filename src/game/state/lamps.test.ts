@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LIGHTS } from '../data/lights';
 import { isLampOn, resetLamps, toggleLamp } from './lamps';
 
-describe('lamp on/off state (in-memory only, D-16)', () => {
+describe('lamp on/off state (in-memory only)', () => {
   it('defaults every LIGHTS lamp id to on', () => {
     resetLamps();
     const lampIds = LIGHTS.filter((l) => l.kind === 'lamp').map((l) => l.id);

@@ -11,7 +11,7 @@ const AMBER = 0xffa500;
 const PAPER_INK = 0xe8dcc8;
 const DIM = 0x8b6f5e;
 
-// UI-SPEC §Geometry blocks, already offset from the plate top-left.
+// Speaker/wave geometry blocks, already offset from the plate top-left.
 const SPEAKER: [number, number, number, number][] = [
   [26, 12, 4, 4],
   [30, 10, 2, 8],
