@@ -1,6 +1,12 @@
 ---
-import { CONTACT_NOTE, contacts, projects, skills } from '@/content/entries';
+import { getCollection } from 'astro:content';
+import { CONTACT_NOTE } from '@/content/entries';
+import { sortEntries } from '@/content/list';
 import ContentList from './ContentList.astro';
+
+const projects = sortEntries(await getCollection('projects'));
+const skills = sortEntries(await getCollection('skills'));
+const contacts = sortEntries(await getCollection('contact'));
 ---
 <div id="game-overlay" class="panel" tabindex="-1" aria-hidden="true">
   <div class="titlebar"><span id="overlay-title" class="title"></span></div>

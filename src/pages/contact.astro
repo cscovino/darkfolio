@@ -1,8 +1,12 @@
 ---
+import { getCollection } from 'astro:content';
 import ContentList from '@/components/ContentList.astro';
-import { CONTACT_NOTE, contacts } from '@/content/entries';
+import { CONTACT_NOTE } from '@/content/entries';
+import { sortEntries } from '@/content/list';
 import Page from '@/layouts/Page.astro';
+
+const entries = sortEntries(await getCollection('contact'));
 ---
 <Page title="Contact — Darkfolio" heading="Contact">
-  <ContentList entries={contacts} note={CONTACT_NOTE} />
+  <ContentList entries={entries} note={CONTACT_NOTE} />
 </Page>
