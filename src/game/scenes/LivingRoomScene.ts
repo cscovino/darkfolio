@@ -19,7 +19,12 @@ import { Player, ensurePlayerTexture } from '@/objects/Player';
 import { buildBedroom } from '@/scenes/BedroomScene';
 import { buildOffice } from '@/scenes/OfficeScene';
 import { buildRoom } from '@/scenes/buildRoom';
-import { type AudioManager, audioEngine } from '@/systems/Audio';
+import {
+  type AudioManager,
+  type LoopHandle,
+  SFX_VOL,
+  audioEngine,
+} from '@/systems/Audio';
 import { CREAK_FILES, creakDelayMs } from '@/systems/creaks';
 import { roomAt } from '@/systems/currentRoom';
 import type { Rect } from '@/systems/currentRoom';
@@ -43,13 +48,31 @@ import {
 import type { DoorDef, DoorSide } from '@/systems/doorGlide';
 import { advanceStep } from '@/systems/footsteps';
 import { hashSeed } from '@/systems/lightFlicker';
-import { nearestInRange } from '@/systems/proximity';
+import {
+  FULL_DIST,
+  REACH,
+  gapDistance,
+  nearestInRange,
+  proximityVolumeAt,
+} from '@/systems/proximity';
 import { surfaceAt } from '@/systems/surfaces';
 import { incrementVisit, variantFor } from '@/systems/variants';
 import Phaser from 'phaser';
 
 // Stable across sessions: the house settles the same way every load (D-11).
 const CREAK_SEED = hashSeed('house-creaks');
+
+// D-22: attract-ring cadence — the burst LENGTH is the 2–3 s phone_ring file,
+// the GAP is this timer period; gap >> file so bursts never machine-gun.
+const PHONE_BURST_GAP_MS = 6000;
+
+// Registry contract check in the surfaces.ts shape: a renamed row fails loudly
+// at scene construction, never silently re-points the proximity audio.
+function defById(id: string): InteractableDef {
+  const found = INTERACTABLES.find((o) => o.id === id);
+  if (!found) throw new Error(`interactables: '${id}' row missing`);
+  return found;
+}
 
 type InteractionMode =
   | 'idle'
@@ -76,6 +99,12 @@ export class LivingRoomScene extends Phaser.Scene {
   private prevPy = 0;
   private creakIndex = 0;
   private creakDueAt = 0;
+  // Registry rows are the only proximity-audio geometry source (T-5-11): the
+  // badge and the loops read the SAME rects through the SAME reach math.
+  private tvDef = defById('tv');
+  private tvLoop: LoopHandle | null = null;
+  private phoneDef = defById('phone');
+  private phoneBurstTimer: Phaser.Time.TimerEvent | null = null;
   private gliding = false;
   private mode: InteractionMode = 'idle';
   private activeObject: InteractableDef | null = null;
@@ -142,6 +171,10 @@ export class LivingRoomScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.cueTimer?.remove(false);
       this.cueTimer = null;
+      // The retained loop lives on the engine, which outlives the scene — a
+      // shutdown inside the TV radius must drop it like a radius exit would.
+      this.audio.stopLoop(this.tvLoop);
+      this.tvLoop = null;
       this.time.removeAllEvents();
       this.tweens.killTweensOf(this.ui.dialogBox);
       this.tweens.killTweensOf(this.player);
@@ -203,6 +236,44 @@ export class LivingRoomScene extends Phaser.Scene {
       this.creakIndex++;
       this.creakDueAt =
         this.litElapsed + creakDelayMs(CREAK_SEED, this.creakIndex);
+    }
+
+    // D-21: TV static rides the badge's own reach math — audible before the
+    // badge reads as the affordance, ramping 0 at the REACH edge to full one
+    // tile inside. This block sits above the gliding return, so proximity
+    // loops are mode-transparent: no ducking for dialogs or overlays (D-10).
+    const audioBody: Rect = {
+      x: this.player.x - 16,
+      y: this.player.y - 16,
+      w: 32,
+      h: 32,
+    };
+    const tvDist = gapDistance(this.tvDef.rect, audioBody);
+    if (tvDist <= REACH) {
+      if (!this.tvLoop) {
+        this.tvLoop = this.audio.startLoop('tv_static', SFX_VOL);
+      }
+      this.tvLoop?.setVolume(proximityVolumeAt(tvDist, FULL_DIST) * SFX_VOL);
+    } else if (this.tvLoop) {
+      this.audio.stopLoop(this.tvLoop);
+      this.tvLoop = null;
+    }
+    // D-22: the phone attract-rings while the player loiters in radius —
+    // immediate first burst on entry, then the timer keeps the ~6 s gap.
+    // Created once per entry, destroyed on exit (cueTimer discipline); the
+    // SHUTDOWN sweep's removeAllEvents already reaps it otherwise.
+    const phoneDist = gapDistance(this.phoneDef.rect, audioBody);
+    if (phoneDist <= REACH && !this.phoneBurstTimer) {
+      const ring = (): void => this.audio.play('phone_ring');
+      this.phoneBurstTimer = this.time.addEvent({
+        delay: PHONE_BURST_GAP_MS,
+        loop: true,
+        callback: ring,
+      });
+      ring();
+    } else if (phoneDist > REACH && this.phoneBurstTimer) {
+      this.phoneBurstTimer.remove(false);
+      this.phoneBurstTimer = null;
     }
 
     // JustDown edges kill OS key-repeat (D-29); read before the glide gate so
@@ -326,6 +397,9 @@ export class LivingRoomScene extends Phaser.Scene {
   }
 
   private startInteraction(obj: InteractableDef): void {
+    // D-22: the ANSWER press rings immediately with the dialog; the attract
+    // burst continues independently while the player stays in radius.
+    if (obj.id === 'phone') this.audio.play('phone_ring');
     this.activeObject = obj;
     // Exactly one increment per E press, on the press itself (D-19); the same
     // N picks both the dialog variant and the overlay status line (D-18).

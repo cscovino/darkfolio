@@ -23,10 +23,27 @@ export const SFX_KEYS = [
 export type AudioManager = {
   startAmbient(): void;
   play(key: string, extra?: Phaser.Types.Sound.SoundConfig): void;
+  startLoop(key: string, volume: number): LoopHandle | null;
+  stopLoop(handle: LoopHandle | null): void;
+  isLoopPlaying(handle: LoopHandle | null): boolean;
   toggleMute(): void;
   applyMutedNow(): void;
   update(deltaMs: number): void;
   muted(): boolean;
+};
+
+// The concrete sounds (WebAudio, HTML5 and NoAudio alike) all provide these,
+// but the shipped .d.ts keeps setVolume off the BaseSound abstraction — the
+// engine-scoped cast below is the one place that bridges the gap, so scene
+// handle use stays type-clean (same class as plan 01's manager-volume fix).
+export type LoopHandle = {
+  readonly key: string;
+  readonly isPlaying: boolean;
+  pendingRemove: boolean;
+  play(): boolean;
+  stop(): boolean;
+  destroy(): void;
+  setVolume(value: number): void;
 };
 
 // Moves the master bus toward its target inside one fade window of any length:
@@ -62,6 +79,7 @@ function createEngine(
   storage: StorageLike,
 ): AudioManager {
   const loops: Phaser.Sound.BaseSound[] = [];
+  const proximityLoops = new Map<string, LoopHandle>();
   let target = 1;
   let proofOfLife = false;
   let started = false;
@@ -87,6 +105,38 @@ function createEngine(
   function play(key: string, extra?: Phaser.Types.Sound.SoundConfig): void {
     if (isMuted() || !loaded(key)) return;
     sound.play(key, { volume: SFX_VOL, ...extra });
+  }
+
+  // Retained-loop API for the proximity surfaces (D-21/D-22): one instance per
+  // key, started exactly once per radius-entry. While one is live, a repeat
+  // call returns it without replaying, so a dwelling player never hears a
+  // restart; nothing at all starts audibly while muted — the scene's
+  // next-frame check re-arms naturally on the first unmuted frame.
+  function startLoop(key: string, volume: number): LoopHandle | null {
+    if (isMuted() || !loaded(key)) return null;
+    const live = proximityLoops.get(key);
+    if (live && !live.pendingRemove) return live;
+    const loop = sound.add(key, {
+      loop: true,
+      volume,
+    }) as unknown as LoopHandle;
+    loop.play();
+    proximityLoops.set(key, loop);
+    return loop;
+  }
+
+  function stopLoop(handle: LoopHandle | null): void {
+    if (!handle) return;
+    if (proximityLoops.get(handle.key) === handle) {
+      proximityLoops.delete(handle.key);
+    }
+    // destroy() stops the sound and marks the instance for removal from the
+    // manager's array — stop-and-drop, never park a silent instance (T-5-09).
+    handle.destroy();
+  }
+
+  function isLoopPlaying(handle: LoopHandle | null): boolean {
+    return handle?.isPlaying ?? false;
   }
 
   // Fade-free application used at boot and after the ambient start, so a stored
@@ -136,6 +186,9 @@ function createEngine(
   return {
     startAmbient,
     play,
+    startLoop,
+    stopLoop,
+    isLoopPlaying,
     toggleMute,
     applyMutedNow,
     update,
