@@ -2,7 +2,7 @@
 name: designer
 description: UI/design contract author with visual-reference research — Spawned by game-lead.
 mode: subagent
-model: opencode-go/gpt-6-luna
+model: opencode-go/qwen4-max
 steps: 25
 permission:
   edit: allow

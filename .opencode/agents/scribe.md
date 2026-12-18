@@ -2,7 +2,7 @@
 name: scribe
 description: Docs/markdown writer for AGENTS.md/README/SUMMARY-style prose — Spawned by the GSD orchestrator or game-lead.
 mode: subagent
-model: opencode-go/qwen3.8-flash
+model: opencode-go/hy4-flash
 steps: 25
 permission:
   edit: allow

@@ -8,13 +8,13 @@ mkdir -p .verify
 
 # name|model|toy task|keyword regex (last field keeps its pipes via read's last-var)
 AGENTS=(
-  "game-lead|opencode-go/qwen3.8-max|Name the phase that follows Phase 00.1 in the Darkfolio roadmap and its one-line goal.|phase 1|core game loop"
-  "phaser-specialist|opencode-go/kimi-k2.7-code|Which skills directory in this project covers Phaser arcade physics?|physics-arcade"
-  "gameplay-dev|opencode-go/qwen3.8-flash|Write the one-line TypeScript type annotation for a 2D velocity vector with x and y numbers.|interface|type|velocity"
-  "qa|opencode-go/qwen3.8-flash|List two things you would check in a PR that changes player movement speed.|speed|movement|test|check"
+  "game-lead|opencode-go/qwen4-max|Name the phase that follows Phase 00.1 in the Darkfolio roadmap and its one-line goal.|phase 1|core game loop"
+  "phaser-specialist|opencode-go/kimi-k3.1-pro|Which skills directory in this project covers Phaser arcade physics?|physics-arcade"
+  "gameplay-dev|opencode-go/deepseek-v4.1-flash|Write the one-line TypeScript type annotation for a 2D velocity vector with x and y numbers.|interface|type|velocity"
+  "qa|opencode-go/deepseek-v4-pro|List two things you would check in a PR that changes player movement speed.|speed|movement|test|check"
   "pixel-artist|opencode-go/mimo-v2.6-pro|Suggest a Darkwood-style shadow color as a six-digit hex code.|#[0-9a-fA-F]{6}"
-  "designer|opencode-go/gpt-6-luna|One sentence: how bright should a CRT overlay dim read against the room art?|contrast|dim|overlay"
-  "scribe|opencode-go/qwen3.8-flash|In one markdown sentence, describe what the qa agent does.|qa|review"
+  "designer|opencode-go/qwen4-max|One sentence: how bright should a CRT overlay dim read against the room art?|contrast|dim|overlay"
+  "scribe|opencode-go/hy4-flash|In one markdown sentence, describe what the qa agent does.|qa|review"
 )
 
 want_all=1

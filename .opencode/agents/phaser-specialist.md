@@ -2,7 +2,7 @@
 name: phaser-specialist
 description: Phaser 4 API authority citing vendored skills — Spawned by gameplay-dev, designer, or game-lead.
 mode: subagent
-model: opencode-go/kimi-k2.7-code
+model: opencode-go/kimi-k3.1-pro
 steps: 60
 permission:
   edit: allow
