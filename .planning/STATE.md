@@ -3,23 +3,23 @@ gsd_state_version: "1.0"
 milestone: v1.0
 current_plan: Not started
 status: executing
-stopped_at: Phase 04 complete, ready to plan Phase 5
-last_updated: "2026-11-10T14:26:27.731Z"
-state_head: d2d75d03e0e2462856f7bbf4ae36c2c5aba0dd63
+stopped_at: Phase 05 complete, ready to plan Phase 6
+last_updated: "2026-12-18T13:47:30.213Z"
+state_head: 6f8983dd4c8f408ca3523ce2209c9395352e22fb
 progress:
   total_phases: 8
-  completed_phases: 4
-  total_plans: 14
-  completed_plans: 15
-  percent: 50
+  completed_phases: 5
+  total_plans: 18
+  completed_plans: 18
+  percent: 63
 milestone_name: milestone
-current_phase: 5
-current_phase_name: Audio
+current_phase: 6
+current_phase_name: Content Integration
 ---
 
 # State: Darkfolio
 
-*Last updated: 2026-11-10 after Phase 4*
+*Last updated: 2026-12-18 after Phase 5*
 
 ## Project Reference
 
@@ -28,19 +28,19 @@ current_phase_name: Audio
 **Repo:** `/home/jetson/github/darkfolio` (see `.planning/PROJECT.md`)
 **Mode:** mvp (vertical slices — every phase delivers a runnable, end-to-end capability)
 **Granularity:** standard (per `.planning/config.json`)
-**Current focus:** Phase 05 — Audio
+**Current focus:** Phase 6 — Content Integration
 
 ## Current Position
 
-- **Current phase:** 05
+- **Current phase:** 06
 
 **Current Plan:** Not started
-**Total Plans in Phase:** 0
+**Total Plans in Phase:** —
 
-- **Status:** Ready to plan Phase 5
-- **Active branch:** `feat/lighting` (Phase 3's `feat-interaction` also awaits its PR — squash per AGENTS.md)
-- **Last completed phase:** 4 — Lighting, 2026-11-10 (UAT 5/5, SECURITY 0 open)
-- **Next action:** `/gsd-discuss-phase 5` — gather audio context
+- **Status:** Ready to plan Phase 6
+- **Active branch:** `feat/audio` (Phases 3's `feat-interaction` and 4's `feat-lighting` also await PRs — squash per AGENTS.md)
+- **Last completed phase:** 5 — Audio, 2026-12-18 (UAT 6/6, SECURITY 0 open)
+- **Next action:** `/gsd-discuss-phase 6` — gather content-integration context
 
 ## Phase Status
 
@@ -52,7 +52,7 @@ current_phase_name: Audio
 | 2 — Multi-Room                | `feat/multi-room`      | ✅ Complete (2026-10-21) | 2/2 | GAME-04, ROOM-01, ROOM-02 — UAT 3/3, SECURITY 0 open |
 | 3 — Interaction               | `feat-interaction`     | ✅ Complete (2026-10-26) | 5/5 | INTR-01..05 — UAT 8/8, SECURITY 0 open, Nyquist-compliant |
 | 4 — Lighting                  | `feat-lighting`        | ✅ Complete (2026-11-10) | 4/4 | LITE-01..03 — UAT 5/5, SECURITY 0 open |
-| 5 — Audio                     | `feat-audio`           | ⏳ Pending            | 0/? | AUD-01..03 |
+| 5 — Audio                     | `feat-audio`           | ✅ Complete (2026-12-18) | 4/4 | AUD-01..03 — UAT 6/6, SECURITY 0 open |
 | 6 — Content Integration       | `feat-content-integration`         | ⏳ Pending            | 0/? | CONT-01..03 — depends on Phase 3 |
 | 7 — Custom Assets             | `feat-custom-assets`          | ⏳ Pending            | 0/? | No v1 reqs — Aseprite sprites, parallel-safe |
 | 8 — Polish & Deploy           | `feat-polish-deploy`          | ⏳ Pending            | 0/? | LAND-01..03, DEPL-01..03 — depends on everything |
@@ -100,6 +100,10 @@ current_phase_name: Audio
 | Phase 03-interaction P05 | 10min | 2 tasks | 3 files |
 | Phase 04 P03 | 9min | 3 tasks | 8 files |
 | Phase 04 P04 | 9min | 2 tasks | 6 files |
+| Phase 05 P01 | 25min | 2 tasks | 9 files |
+| Phase 05 P02 | 11min | 3 tasks | 10 files |
+| Phase 05 P03 | 18min | 2 tasks | 5 files |
+| Phase 05 P04 | 20min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -113,7 +117,7 @@ current_phase_name: Audio
 
 ### Pending (will be addressed by downstream agents)
 
-- Audio asset sources (Phase 5) — defer — freesound.org / opengameart.org / tabletaopaudio.com are the documented sources per prior plan.
+- None — Phase 5 audio sources are chosen, credited, and committed (`public/assets/audio/`, 24 ogg+mp3 files).
 
 ### Constraints / blockers
 
@@ -121,6 +125,7 @@ current_phase_name: Audio
 - ✅ [Phase 2] Resolved 2026-11-04 (re-review) — WR-02 fixed by the Phase 3 scene SHUTDOWN teardown; WR-01 narrowed to a one-frame facing skew and deferred to the Phase 8 polish sweep per the Phase 3 rationale; new WR-03 (scene export contract) and IN-05 (seam test) accepted via verification overrides.
 - ✅ [Deferred 2026-10-26 → Resolved 2026-11-04] Phase 1/2 verification refresh sweep complete — Phase 01 `human_needed` (manual UAT items pending), Phase 02 `passed` (17/17, 2 accepted overrides).
 - ✅ [Phase 4] Resolved 2026-11-10 — lighting UAT 5/5 (`04-UAT.md`); gap closures G-04-1/3/4 and WR-01 verified in the browser; the api-coverage gate is satisfied by a no-external-surface declaration in `04-lighting/COVERAGE.md`.
+- ✅ [Phase 5] Resolved 2026-12-18 — audio UAT 6/6 (`05-UAT.md`); G-05-1 closed by latest-wins one-shots, type_blip loop, footstep idle clip (`199d192`), final credited sound pairs (`57bae08`), creak level/band (`ecc0b68`); `05-VERIFICATION.md` regenerated `passed`.
 
 ### Roadmap Evolution
 
@@ -128,14 +133,14 @@ current_phase_name: Audio
 
 ## Session Continuity
 
-**Last session:** 2026-11-10T14:26:27.731Z
-**Stopped at:** Phase 04 complete, ready to plan Phase 5
+**Last session:** 2026-12-18T13:50:00Z
+**Stopped at:** Phase 05 complete, ready to plan Phase 6
 **Resume file:** None
 
 **Next session resume:**
 
-1. `/gsd-discuss-phase 5` (Audio — AUD-01..03; branch `feat-audio`, branched from `feat/lighting` once its PR lands).
-2. Open PRs for `feat/lighting` and `feat/interaction` → trunk (squash per AGENTS.md §"Squash discipline" — review `git log --oneline main..HEAD` first; 7 open code-review findings in `03-REVIEW-DISPOSITION.md` await triage).
+1. `/gsd-discuss-phase 6` (Content Integration — CONT-01..03), then `/gsd-plan-phase 6`.
+2. Open PRs for `feat/interaction` (triage 7 open findings in `03-REVIEW-DISPOSITION.md`), `feat/lighting` and `feat/audio` → trunk (squash per AGENTS.md §"Squash discipline" — review `git log --oneline main..HEAD` first).
 
 **Resume anchor:** this file plus `.planning/ROADMAP.md` are enough to recover the full project state. Branches are named by intent/feature (AGENTS.md §"Branches & PRs") — this table's Branch column is the phase↔branch bookkeeping.
 
@@ -181,3 +186,24 @@ current_phase_name: Audio
 - [Phase 04]: Historical 4-tile claims left verbatim in ROADMAP's 04-01 plan-list entry, PLAN.md, and phase-history artifacts; only current docs carry 2.5-tile
 - [Phase 04]: Seam collapse shipped as data deletion: Living bands own both seams; office/bedroom seam tuples removed, gaps 16px thick / 48px wide, doorGlide untouched
 - [Phase 04]: seamStripAlpha Option A: strips ride the min of their two bordering regionAlphas during a fade (midpoint switch, no-jump 0.7->0.825->0.7); idle = current-room level; ROOM_ZONES stays for roomAt
+- [Phase 05]: Plan 01: master-bus mute is a per-frame SoundManager.volume ramp (no tweens, no per-sound bookkeeping); fadeNext runs linear over the bus span so silence lands inside 200 ms
+- [Phase 05]: Plan 01: engine.play() returns before the manager while muted — the structural mute gate Plans 02-04 inherit
+- [Phase 05]: Plan 01: ambient loops are engine-retained and only paused/resumed (never stopped), on the global SoundManager, so a scene start neither restarts nor kills the bed
+- [Phase 05]: Plan 01: Phaser 4.2.1 has no SoundManager.contains, no manager setVolume and no GameObject.setCursor — use cache.audio.exists, the volume accessor, and setInteractive({ cursor })
+- [Phase 05]: Plan 01: the stored mute is read back in GateScene.create, before the gate keypress starts the bed — LivingRoomScene's read-back alone runs a scene-step too late
+- [Phase 05]: Plan 01: browser-storage duty stays inside src/game/state/mute.ts with a StorageLike injected at the scene boundary; exactly one key, darkfolio:muted
+- [Phase 05]: Plan 02: footsteps ride measured position delta in the pre-glide block — one step per 48 px, max one per frame (burst carries the next interval), so glide-carry needs zero special-casing (D-17)
+- [Phase 05]: Plan 02: surfaces.ts locates each rug by its FULL centre-anchored decor tuple (colour alone is ambiguous) and converts centre→top-left at module load with a loud throw on contract break — pinned against live rooms.ts in tests
+- [Phase 05]: Plan 02: creaks reuse lightFlicker's hash32 (promoted to export, zero logic change); creakDelayMs(seed,index) into [20,45] s with a cumulative creakDueAt walk on litElapsed — one seeding pattern, no live randomness anywhere (D-11)
+- [Phase 05]: Plan 02: computer_boot is gated to obj.id === 'computer' at the handoff tween top; bookshelf/phone handoffs stay silent (restraint per CONTEXT specifics)
+- [Phase 05]: Plan 02: AUD-02 stays unchecked in REQUIREMENTS.md — three of its six triggers (phone, lamp, TV-static) ship in plans 03/04 which declare the same ID
+- [Phase 05]: Plan 03: TV/phone proximity audio and the E-badge share ONE ramp engine — REACH/FULL_DIST/gapDistance/proximityVolumeAt exported from proximity.ts, nearestInRange delegates its distance to gapDistance (T-5-11)
+- [Phase 05]: Plan 03: engine.startLoop/stopLoop is the retained-loop API — muted or cache-absent returns null, repeat start returns the live handle (no restart click), stopLoop DESTROYS the instance so the manager's pendingRemove sweep drops it (stop-and-drop, never park)
+- [Phase 05]: Plan 03: phone attract-ring is a fixed 6 s TimerEvent with the first burst fired on radius-entry; deterministic by construction, the seeded schedule machinery stays reserved for the random-banded creaks (D-22)
+- [Phase 05]: Plan 03: shipped 4.2.1 .d.ts types setVolume/volume only on the concrete sound classes — the LoopHandle structural type with one engine-scoped cast keeps scene handle use cast-free (third instance of the Phaser docs-vs-types gap)
+- [Phase 05]: Plan 03: AUD-02 stays unchecked after this plan — footsteps/door/boot/blip/creaks/phone/TV-static are wired; lamp_clack's toggle trigger closes it in plan 04
+- [Phase 05]: Plan 04: dialog/toggle split via an isDialogRow type predicate — TS cannot narrow an object through a property &&-guard; the DialogDef intersection parameter keeps un-narrowed call sites compile errors (D-14/T-5-12)
+- [Phase 05]: Plan 04: lamp on/off keys = LIGHTS ids = interactable ids ('lamp' renamed 'living-lamp') — id unification instead of a mapping table; the toggle branch holds no visit counter, mode write or movement lock (D-13/D-14)
+- [Phase 05]: Plan 04: lamp fade = elapsed factor on the existing refillVeil loop (LAMP_TOGGLE_MS 250), re-targeted from the current factor so mid-fade re-toggles are latest-wins; erase skipped below 0.01 — D-12 amended to lit sources only, flicker parks at zero
+- [Phase 05]: Plan 04: bulb darkening is three construction-time 10x10 0x2a2a2a rectangles at depth 18 riding 1 − factor — no per-toggle Graphics rebuild, buildRoom decor untouched (Phase 7 sprite swap surface)
+- [Phase 05]: Plan 04: CREDITS.md compiled 1:1 from the manifest chosen: column (12 PENDING rows until the file drop, key triangle 12:12:12); AUD-02 complete with the lamp clack — all six named SFX fire (D-05)

@@ -1,4 +1,6 @@
 import {
+  LAMP_BULBS,
+  LAMP_TOGGLE_MS,
   LIGHTS,
   TINT_ALPHA,
   TORCH_COLOR,
@@ -23,6 +25,7 @@ import {
   YARD_RECT,
 } from '@/data/rooms';
 import { getCurrentRoom } from '@/game/state/currentRoom';
+import { isLampOn } from '@/game/state/lamps';
 import type { Rect, RoomId, Vec } from '@/systems/currentRoom';
 import type { Dir } from '@/systems/doorGlide';
 import { brightnessAt, hashSeed } from '@/systems/lightFlicker';
@@ -31,6 +34,7 @@ import {
   VEIL_ALPHA,
   crossedAxis,
   facingVector,
+  lerpAlpha,
   regionAlpha,
   seamStripAlpha,
   wallRects,
@@ -42,6 +46,7 @@ import Phaser from 'phaser';
 const TORCH_KEY = '__TORCH__';
 const TORCH_DT_SIZE = 192;
 const TORCH_HALF = TORCH_DT_SIZE / 2;
+const BULB_DARK = 0x2a2a2a;
 
 function basePoolKey(radius: number): string {
   return `__POOL_${radius}__`;
@@ -136,9 +141,18 @@ export class LightLayer {
     key: string;
     seed: number;
     tint: Phaser.GameObjects.Image;
+    // Lamp on/off rides the existing per-frame pool loop: factor steps 1↔0
+    // over LAMP_TOGGLE_MS and multiplies the tint alpha + erase-stamp alpha;
+    // the bulb overlay fades up as the pool fades down. Screens pin factor 1.
+    bulb: Phaser.GameObjects.Rectangle | null;
+    factor: number;
+    fadeFrom: number;
+    fadeTo: number;
+    fadeStart: number | null;
   }>;
   private readonly torchTint: Phaser.GameObjects.Image;
   private fade: (VeilFade & { dir: Dir; axis: Vec }) | null = null;
+  private lastElapsed = 0;
 
   constructor(scene: Phaser.Scene) {
     ensurePoolTexture(scene, TORCH_BASE_KEY, TORCH_RADIUS);
@@ -165,7 +179,31 @@ export class LightLayer {
         .setAlpha(TINT_ALPHA)
         .setBlendMode(Phaser.BlendModes.ADD)
         .setDepth(19);
-      return { light, key, seed: hashSeed(light.id), tint };
+      // A hair larger than the 8×8 amber hint so it covers it when the lamp dies.
+      const bulbRect = light.kind === 'lamp' ? LAMP_BULBS[light.id] : undefined;
+      const bulb = bulbRect
+        ? scene.add
+            .rectangle(
+              bulbRect.x + bulbRect.w / 2,
+              bulbRect.y + bulbRect.h / 2,
+              bulbRect.w + 2,
+              bulbRect.h + 2,
+              BULB_DARK,
+            )
+            .setDepth(18)
+            .setVisible(false)
+        : null;
+      return {
+        light,
+        key,
+        seed: hashSeed(light.id),
+        tint,
+        bulb,
+        factor: 1,
+        fadeFrom: 1,
+        fadeTo: 1,
+        fadeStart: null,
+      };
     });
     this.torchTint = scene.add
       .image(0, 0, TORCH_KEY)
@@ -176,6 +214,7 @@ export class LightLayer {
   }
 
   update(elapsed: number, pos: Vec, facing: Dir): void {
+    this.lastElapsed = elapsed;
     this.torchTint.setPosition(pos.x, pos.y);
     this.rebuildTorch(pos, facing);
     const fade = this.fade;
@@ -193,8 +232,21 @@ export class LightLayer {
     this.fade = { from: getCurrentRoom(), to, dir, axis, startedAt: null };
   }
 
+  // Re-targets from the CURRENT factor, so a mid-fade re-toggle reverses
+  // latest-wins with zero tween bookkeeping.
+  toggleLamp(id: string): void {
+    const entry = this.pools.find((p) => p.light.id === id);
+    if (!entry || !entry.bulb) return;
+    entry.fadeFrom = entry.factor;
+    entry.fadeTo = isLampOn(id) ? 1 : 0;
+    entry.fadeStart = this.lastElapsed;
+  }
+
   destroy(): void {
-    for (const entry of this.pools) entry.tint.destroy();
+    for (const entry of this.pools) {
+      entry.tint.destroy();
+      entry.bulb?.destroy();
+    }
     this.torchTint.destroy();
     this.shadowGfx.destroy();
     this.veil.destroy();
@@ -254,12 +306,24 @@ export class LightLayer {
       YARD_RECT.h,
     );
     for (const entry of this.pools) {
+      if (entry.fadeStart !== null) {
+        const t = Math.min(1, (elapsed - entry.fadeStart) / LAMP_TOGGLE_MS);
+        entry.factor = lerpAlpha(entry.fadeFrom, entry.fadeTo, t);
+        if (t >= 1) entry.fadeStart = null;
+      }
       const brightness = brightnessAt(entry.seed, elapsed, entry.light.kind);
-      entry.tint.setAlpha(TINT_ALPHA * brightness);
-      this.veil.stamp(entry.key, undefined, entry.light.x, entry.light.y, {
-        blendMode: Phaser.BlendModes.ERASE,
-        alpha: brightness,
-      });
+      // The flicker clock keeps advancing behind a zero factor: parked at
+      // brightness × 0 = 0, not restarted.
+      entry.tint.setAlpha(TINT_ALPHA * brightness * entry.factor);
+      if (entry.factor >= 0.01) {
+        this.veil.stamp(entry.key, undefined, entry.light.x, entry.light.y, {
+          blendMode: Phaser.BlendModes.ERASE,
+          alpha: brightness * entry.factor,
+        });
+      }
+      if (entry.bulb) {
+        entry.bulb.setAlpha(1 - entry.factor).setVisible(entry.factor < 0.999);
+      }
     }
     this.veil.stamp(TORCH_KEY, undefined, pos.x, pos.y, {
       blendMode: Phaser.BlendModes.ERASE,

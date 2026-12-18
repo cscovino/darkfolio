@@ -17,7 +17,7 @@ describe('variantFor', () => {
     expect(variantFor(3, POOL)).toBe('C');
   });
 
-  it('wraps visit 4 back to the first entry (deterministic cycle, D-16)', () => {
+  it('wraps visit 4 back to the first entry (deterministic cycle)', () => {
     expect(variantFor(4, POOL)).toBe('A');
     expect(variantFor(7, POOL)).toBe('A');
   });
@@ -28,7 +28,7 @@ describe('visit counters', () => {
     resetVisits();
   });
 
-  it('increments per object id independently (D-18)', () => {
+  it('increments per object id independently', () => {
     incrementVisit('computer');
     incrementVisit('computer');
     incrementVisit('tv');
@@ -36,7 +36,7 @@ describe('visit counters', () => {
     expect(visitCount('tv')).toBe(1);
   });
 
-  it('returns the new count and never auto-increments on read (D-19)', () => {
+  it('returns the new count and never auto-increments on read', () => {
     expect(incrementVisit('computer')).toBe(1);
     expect(visitCount('computer')).toBe(1);
     expect(visitCount('computer')).toBe(1);
@@ -47,7 +47,7 @@ describe('visit counters', () => {
     expect(visitCount('lamp')).toBe(0);
   });
 
-  it('clears every counter on reset (D-20 in-memory semantics)', () => {
+  it('clears every counter on reset (in-memory semantics)', () => {
     incrementVisit('computer');
     incrementVisit('tv');
     resetVisits();

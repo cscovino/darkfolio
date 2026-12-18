@@ -5,9 +5,11 @@ export type InteractableDef = {
   room: RoomId;
   rect: Rect;
   verb: string;
-  speakerTag: string;
+  // Toggle objects (lamps) carry no dialog: the two fields are present
+  // together or absent together — the E-press branch narrows on both.
+  speakerTag?: string;
   overlay?: string;
-  dialogPool: string[];
+  dialogPool?: string[];
   statusPool?: string[];
 };
 
@@ -71,7 +73,7 @@ export const INTERACTABLES: InteractableDef[] = [
     ],
   },
   // Layout solids are centre-anchored; stored as true top-left like the computer
-  // (472,264 centre -> 464,256) so the UI-SPEC badge anchor (472,248) holds.
+  // (472,264 centre -> 464,256) so the badge anchor (472,248) holds.
   {
     id: 'tv',
     room: 'living',
@@ -84,16 +86,26 @@ export const INTERACTABLES: InteractableDef[] = [
       'Someone left the TV on in 1994. The channel is still here. So is the furniture.',
     ],
   },
+  // Lamp hit rects are the LIGHTS centres converted to top-left (centre − 8); the
+  // ids equal the LIGHTS ids so no mapping table exists to drift. The living
+  // rect keeps its stored literal {512,320}. Toggle rows carry no dialog data
+  // (no speakerTag/dialogPool) and exist only for the badge/reach checks.
   {
-    id: 'lamp',
+    id: 'living-lamp',
     room: 'living',
     rect: { x: 512, y: 320, w: 16, h: 16 },
     verb: 'TOGGLE',
-    speakerTag: '[LAMP]',
-    dialogPool: [
-      'The lamp hums like it has opinions. It does not share them.',
-      'Warm light, off. Cold dark, on. That is the whole personality.',
-      'You press the switch. Nothing happens. That is also the personality.',
-    ],
+  },
+  {
+    id: 'office-lamp',
+    room: 'office',
+    rect: { x: 368, y: 16, w: 16, h: 16 },
+    verb: 'TOGGLE',
+  },
+  {
+    id: 'bedroom-lamp',
+    room: 'bedroom',
+    rect: { x: 120, y: 264, w: 16, h: 16 },
+    verb: 'TOGGLE',
   },
 ];

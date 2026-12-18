@@ -26,7 +26,7 @@
     {
       "number": "5",
       "name": "Audio",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "6",
@@ -47,7 +47,7 @@
   "next": {
     "command": "/gsd-progress --next",
     "label": "Advance to the next step",
-    "reason": "Phase 7 of 10 · 50% · executing"
+    "reason": "Phase 8 of 10 · 63% · executing"
   },
-  "updated_at": "2026-11-10T14:26:27.784Z"
+  "updated_at": "2026-12-18T13:47:30.267Z"
 }

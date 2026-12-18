@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { INTERACTABLES, type InteractableDef } from '../data/interactables';
 import type { Rect, RoomId } from './currentRoom';
-import { nearestInRange } from './proximity';
+import {
+  FULL_DIST,
+  REACH,
+  gapDistance,
+  nearestInRange,
+  proximityVolumeAt,
+} from './proximity';
 
 function def(id: string, room: RoomId, rect: Rect): InteractableDef {
   return {
@@ -72,5 +78,47 @@ describe('INTERACTABLES registry', () => {
     expect(computer?.overlay).toBe('/projects');
     expect(computer?.dialogPool).toHaveLength(3);
     expect(computer?.statusPool).toHaveLength(3);
+  });
+});
+
+describe('gapDistance', () => {
+  const obj: Rect = { x: 100, y: 100, w: 10, h: 10 };
+
+  it('is zero for touching rects', () => {
+    expect(gapDistance(obj, { x: 110, y: 100, w: 32, h: 32 })).toBe(0);
+  });
+
+  it('is the clear gap for a rect 32 px to the right', () => {
+    expect(gapDistance(obj, { x: 142, y: 100, w: 32, h: 32 })).toBe(32);
+  });
+
+  it('takes the hypot of both axis gaps at a corner', () => {
+    expect(gapDistance(obj, { x: 120, y: 120, w: 32, h: 32 })).toBeCloseTo(
+      Math.hypot(10, 10),
+      12,
+    );
+  });
+
+  it('reproduces the badge gate distance at the exact reach edge', () => {
+    const computer = INTERACTABLES.find((o) => o.id === 'computer');
+    // body(504, 69) is the "exact 32 px gap counts as in range" fixture above.
+    expect(gapDistance(computer?.rect as Rect, body(504, 69))).toBe(32);
+  });
+});
+
+describe('proximity ramp constants', () => {
+  it('pins the shared reach gate and the one-tile full level', () => {
+    expect(REACH).toBe(32);
+    expect(FULL_DIST).toBe(16);
+  });
+});
+
+describe('proximityVolumeAt', () => {
+  it('is full inside one tile, linear to zero, and clamped both ends', () => {
+    expect(proximityVolumeAt(0, FULL_DIST)).toBe(1);
+    expect(proximityVolumeAt(FULL_DIST, FULL_DIST)).toBe(1);
+    expect(proximityVolumeAt(24, FULL_DIST)).toBe(0.5);
+    expect(proximityVolumeAt(REACH, FULL_DIST)).toBe(0);
+    expect(proximityVolumeAt(40, FULL_DIST)).toBe(0);
   });
 });

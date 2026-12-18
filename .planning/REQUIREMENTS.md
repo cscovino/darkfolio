@@ -39,9 +39,9 @@
 
 ### Audio
 
-- [ ] **AUD-01**: Ambient loops (house drone, wind) play from boot
-- [ ] **AUD-02**: Footsteps, door, computer-boot, phone-ring, lamp toggle, TV-static play on trigger
-- [ ] **AUD-03**: Mute toggle (corner button + M key) silences all audio and persists across reloads
+- [x] **AUD-01**: Ambient loops (house drone, wind) play from boot
+- [x] **AUD-02**: Footsteps, door, computer-boot, phone-ring, lamp toggle, TV-static play on trigger
+- [x] **AUD-03**: Mute toggle (corner button + M key) silences all audio and persists across reloads
 
 ### Content
 
@@ -111,9 +111,9 @@ Roadmap-confirmed mapping. Every v1 requirement below maps to exactly one phase;
 | LITE-01     | Phase 4 — Lighting            | Complete |
 | LITE-02     | Phase 4 — Lighting            | Complete |
 | LITE-03     | Phase 4 — Lighting            | Complete |
-| AUD-01      | Phase 5 — Audio               | Pending |
-| AUD-02      | Phase 5 — Audio               | Pending |
-| AUD-03      | Phase 5 — Audio               | Pending |
+| AUD-01      | Phase 5 — Audio               | Complete |
+| AUD-02      | Phase 5 — Audio               | Complete |
+| AUD-03      | Phase 5 — Audio               | Complete |
 | CONT-01     | Phase 6 — Content Integration | Pending |
 | CONT-02     | Phase 6 — Content Integration | Pending |
 | CONT-03     | Phase 6 — Content Integration | Pending |
