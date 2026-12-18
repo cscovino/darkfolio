@@ -35,7 +35,8 @@ export const INTERACTABLES: InteractableDef[] = [
     ],
   },
   // Centre-anchored solids stored as true top-left (bookshelf 344,72 -> 336,40;
-  // phone 96,270 -> 92,267) so the badge anchors (344,32)/(96,259) hold.
+  // phone 96,270 -> 92,267, height 10 reaching the nightstand front at y 277)
+  // so the badge anchors (344,32)/(96,259) hold.
   {
     id: 'bookshelf',
     room: 'office',
@@ -57,7 +58,7 @@ export const INTERACTABLES: InteractableDef[] = [
   {
     id: 'phone',
     room: 'bedroom',
-    rect: { x: 92, y: 267, w: 8, h: 6 },
+    rect: { x: 92, y: 267, w: 8, h: 10 },
     verb: 'ANSWER',
     speakerTag: '[PHONE]',
     overlay: '/contact',
@@ -86,10 +87,11 @@ export const INTERACTABLES: InteractableDef[] = [
       'Someone left the TV on in 1994. The channel is still here. So is the furniture.',
     ],
   },
-  // Lamp hit rects are the LIGHTS centres converted to top-left (centre − 8); the
-  // ids equal the LIGHTS ids so no mapping table exists to drift. The living
-  // rect keeps its stored literal {512,320}. Toggle rows carry no dialog data
-  // (no speakerTag/dialogPool) and exist only for the badge/reach checks.
+  // Lamp hit rects: living keeps its stored literal {512,320}; office is the
+  // LIGHTS centre − 8; bedroom is the visible 8×8 bulb rect (LAMP_BULBS, centre − 4)
+  // so the toggle no longer shadows the phone approach. Ids equal LIGHTS ids so no
+  // mapping table exists to drift. Toggle rows carry no dialog data (no
+  // speakerTag/dialogPool) and exist only for the badge/reach checks.
   {
     id: 'living-lamp',
     room: 'living',
@@ -105,7 +107,7 @@ export const INTERACTABLES: InteractableDef[] = [
   {
     id: 'bedroom-lamp',
     room: 'bedroom',
-    rect: { x: 120, y: 264, w: 16, h: 16 },
+    rect: { x: 124, y: 268, w: 8, h: 8 },
     verb: 'TOGGLE',
   },
 ];

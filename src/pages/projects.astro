@@ -1,8 +1,11 @@
 ---
+import { getCollection } from 'astro:content';
 import ContentList from '@/components/ContentList.astro';
-import { projects } from '@/content/entries';
+import { sortEntries } from '@/content/list';
 import Page from '@/layouts/Page.astro';
+
+const entries = sortEntries(await getCollection('projects'));
 ---
 <Page title="Projects — Darkfolio" heading="Projects">
-  <ContentList entries={projects} />
+  <ContentList entries={entries} />
 </Page>

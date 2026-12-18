@@ -69,6 +69,20 @@ describe('nearestInRange', () => {
   });
 });
 
+describe('bedroom phone vs bedroom lamp selection', () => {
+  it('selects the phone below the nightstand', () => {
+    expect(nearestInRange(INTERACTABLES, body(80, 286), 'bedroom')?.id).toBe(
+      'phone',
+    );
+  });
+
+  it('keeps the bedroom lamp selectable below its bulb', () => {
+    expect(nearestInRange(INTERACTABLES, body(112, 286), 'bedroom')?.id).toBe(
+      'bedroom-lamp',
+    );
+  });
+});
+
 describe('INTERACTABLES registry', () => {
   it('pins the computer entry to the office desk', () => {
     const computer = INTERACTABLES.find((o) => o.id === 'computer');

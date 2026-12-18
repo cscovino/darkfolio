@@ -29,6 +29,9 @@ The portfolio is the experience — observable behavior (walking, interacting, o
 - ✓ **AUD-01**: Ambient loops (house drone, wind) play from boot — Phase 5
 - ✓ **AUD-02**: Footsteps, door, computer-boot, phone-ring, lamp toggle, TV-static play on trigger — Phase 5
 - ✓ **AUD-03**: Mute toggle (corner button + M key) silences all audio and persists across reloads — Phase 5
+- ✓ **CONT-01**: Projects page lists 3+ projects as Markdown content-collection entries — Phase 6
+- ✓ **CONT-02**: Skills page lists 10+ skills as Markdown entries — Phase 6
+- ✓ **CONT-03**: Contact page shows email, GitHub, LinkedIn — Phase 6
 
 ### Active
 
@@ -36,11 +39,6 @@ Landing & shell
 - [ ] **LAND-01**: Visitor sees a game canvas on the landing page (no scroll-first portfolio)
 - [ ] **LAND-02**: Game loads within 5 seconds on a desktop browser
 - [ ] **LAND-03**: Mobile visitors see a blocking "play on desktop" overlay
-
-Content
-- [ ] **CONT-01**: Projects page lists 3+ projects as Markdown content-collection entries
-- [ ] **CONT-02**: Skills page lists 10+ skills as Markdown entries
-- [ ] **CONT-03**: Contact page shows email, GitHub, LinkedIn
 
 Deployment
 - [ ] **DEPL-01**: Build produces a static bundle deployed to GitHub Pages at `/darkfolio/`
@@ -59,7 +57,7 @@ Deployment
 
 ## Context
 
-- Repo state: Phase 4 (Lighting) complete on `feat/lighting` — three 20x15 rooms lit by a room-keyed darkness veil, wall-occluded warm torch with facing lobe, colored lamp/screen pools and seeded flicker; UAT-verified 5/5. `src/pages/index.astro` mounts the game via `GameCanvas.astro`.
+- Repo state: Phase 6 (Content Integration) complete on `feat/content-integration` — Projects, Skills, and Contact are Astro content collections (`src/content.config.ts`, glob loader, zod schemas) rendered identically by standalone routes and the CRT overlay slots through one shared `sortEntries` helper; 16 seed Markdown entries tracked in `CONTENT-MANIFEST.md`; UAT-verified with gap G-06-1 closed (phone hit-rect selection over bedroom lamp), 190 tests green. `src/pages/index.astro` mounts the game via `GameCanvas.astro`.
 - Aesthetic: 16-bit pixel art, "Darkwood gritty" palette (browns `#4A3729`/`#6B4E3D`/`#8B6F5E`, grays `#2A2A2A`/`#3D3D3D`/`#555555`, muted greens `#3A4A3A`/`#4A5A4A`, accents warm yellow `#FFA500` / cold blue)
 - Dialog tone: humorous / meta, breaks the fourth wall
 - Game mechanics: Phaser 4.2.1 + Arcade Physics, 60 fps target, 16x16 tiles, 32x32 character
@@ -108,6 +106,10 @@ Deployment
 | Overlay is a DOM component fed by `darkfolio:overlay` CustomEvents; key policy while open lives in the panel's own document listener (scroll-key guard precedes the ready gate) | Scene stays Phaser-only; close parity (D-30) and native list scrolling coexist | Good (Phase 3) |
 | Document overflow fixed at its source (`.page` border-box), not with an html/body scroll lock; `.content` (tabindex 0) is the native scroll target | Masks hide layout defects; the browser's own scroll does the work (G-03-6) | Good (Phase 3) |
 | Visit counters in-memory only, reset on reload (D-20) | No storage surface to tamper with; deterministic variant cycling under test | Good (Phase 3) |
+| Astro 7 content collections live in `src/content.config.ts` with glob loader + zod schemas; projects/contact require `href`, skills omit it | Build-time validation at the content layer; one schema owner for all sinks | Good (Phase 6) |
+| One shared `sortEntries` helper (order ascending, then `title.localeCompare`; copies input, strips `order`, preserves `href`) consumes all four content sinks | Standalone pages and CRT overlays share one sort contract | Good (Phase 6) |
+| Frontmatter-only Markdown seed entries + `CONTENT-MANIFEST.md` replace-before-verify checklist | Content editable without code; placeholder copy tracked until verified | Good (Phase 6) |
+| Phone hit rect extended to height 10; bedroom-lamp hit rect narrowed to its 8x8 bulb (`LIGHTS` centre - 4) | Stops the lamp rect shadowing the phone approach in `nearestInRange` while keeping the lamp toggle usable | Good (Phase 6) |
 
 ## Evolution
 
@@ -127,4 +129,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state.
 
 ---
-*Last updated: 2026-12-18 after Phase 5*
+*Last updated: 2026-12-18 after Phase 6*

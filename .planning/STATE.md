@@ -3,23 +3,23 @@ gsd_state_version: "1.0"
 milestone: v1.0
 current_plan: Not started
 status: executing
-stopped_at: Phase 05 complete, ready to plan Phase 6
-last_updated: "2026-12-18T13:47:30.213Z"
-state_head: 6f8983dd4c8f408ca3523ce2209c9395352e22fb
+stopped_at: Phase 06 complete, ready to plan Phase 7
+last_updated: "2026-12-18T18:56:35.270Z"
+state_head: fd1b1e83e3a29ec2d8085234bb62002c63d459b3
 progress:
   total_phases: 8
-  completed_phases: 5
-  total_plans: 18
-  completed_plans: 18
-  percent: 63
+  completed_phases: 6
+  total_plans: 20
+  completed_plans: 20
+  percent: 75
 milestone_name: milestone
-current_phase: 6
-current_phase_name: Content Integration
+current_phase: 7
+current_phase_name: Custom Assets
 ---
 
 # State: Darkfolio
 
-*Last updated: 2026-12-18 after Phase 5*
+*Last updated: 2026-12-18 after Phase 6*
 
 ## Project Reference
 
@@ -28,19 +28,19 @@ current_phase_name: Content Integration
 **Repo:** `/home/jetson/github/darkfolio` (see `.planning/PROJECT.md`)
 **Mode:** mvp (vertical slices — every phase delivers a runnable, end-to-end capability)
 **Granularity:** standard (per `.planning/config.json`)
-**Current focus:** Phase 6 — Content Integration
+**Current focus:** Phase 7 — Custom Assets
 
 ## Current Position
 
-- **Current phase:** 06
+- **Current phase:** 07
 
 **Current Plan:** Not started
-**Total Plans in Phase:** —
+**Total Plans in Phase:** Not planned
 
-- **Status:** Ready to plan Phase 6
-- **Active branch:** `feat/audio` (Phases 3's `feat-interaction` and 4's `feat-lighting` also await PRs — squash per AGENTS.md)
-- **Last completed phase:** 5 — Audio, 2026-12-18 (UAT 6/6, SECURITY 0 open)
-- **Next action:** `/gsd-discuss-phase 6` — gather content-integration context
+- **Status:** Ready to plan Phase 7
+- **Active branch:** `feat/content-integration` (Phases 3–5 branches also await PRs — squash per AGENTS.md)
+- **Last completed phase:** 6 — Content Integration, 2026-12-18 (UAT resolved, VERIFICATION 19/19 passed, SECURITY 0 open)
+- **Next action:** `/gsd-discuss-phase 7` — gather custom-assets context
 
 ## Phase Status
 
@@ -53,7 +53,7 @@ current_phase_name: Content Integration
 | 3 — Interaction               | `feat-interaction`     | ✅ Complete (2026-10-26) | 5/5 | INTR-01..05 — UAT 8/8, SECURITY 0 open, Nyquist-compliant |
 | 4 — Lighting                  | `feat-lighting`        | ✅ Complete (2026-11-10) | 4/4 | LITE-01..03 — UAT 5/5, SECURITY 0 open |
 | 5 — Audio                     | `feat-audio`           | ✅ Complete (2026-12-18) | 4/4 | AUD-01..03 — UAT 6/6, SECURITY 0 open |
-| 6 — Content Integration       | `feat-content-integration`         | ⏳ Pending            | 0/? | CONT-01..03 — depends on Phase 3 |
+| 6 — Content Integration       | `feat-content-integration`         | ✅ Complete (2026-12-18) | 2/2 | CONT-01..03 — UAT resolved (G-06-1), VERIFICATION 19/19, SECURITY 0 open |
 | 7 — Custom Assets             | `feat-custom-assets`          | ⏳ Pending            | 0/? | No v1 reqs — Aseprite sprites, parallel-safe |
 | 8 — Polish & Deploy           | `feat-polish-deploy`          | ⏳ Pending            | 0/? | LAND-01..03, DEPL-01..03 — depends on everything |
 
@@ -104,6 +104,8 @@ current_phase_name: Content Integration
 | Phase 05 P02 | 11min | 3 tasks | 10 files |
 | Phase 05 P03 | 18min | 2 tasks | 5 files |
 | Phase 05 P04 | 20min | 3 tasks | 8 files |
+| Phase 06 P01 | 7min | 3 tasks | 25 files |
+| Phase 06 P02 | 3 min | 1 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -126,6 +128,7 @@ current_phase_name: Content Integration
 - ✅ [Deferred 2026-10-26 → Resolved 2026-11-04] Phase 1/2 verification refresh sweep complete — Phase 01 `human_needed` (manual UAT items pending), Phase 02 `passed` (17/17, 2 accepted overrides).
 - ✅ [Phase 4] Resolved 2026-11-10 — lighting UAT 5/5 (`04-UAT.md`); gap closures G-04-1/3/4 and WR-01 verified in the browser; the api-coverage gate is satisfied by a no-external-surface declaration in `04-lighting/COVERAGE.md`.
 - ✅ [Phase 5] Resolved 2026-12-18 — audio UAT 6/6 (`05-UAT.md`); G-05-1 closed by latest-wins one-shots, type_blip loop, footstep idle clip (`199d192`), final credited sound pairs (`57bae08`), creak level/band (`ecc0b68`); `05-VERIFICATION.md` regenerated `passed`.
+- ✅ [Phase 6] Resolved 2026-12-18 — content UAT test 1 issue (bedroom phone shadowed by bedroom-lamp hit rect) fixed by 06-02 (`9d2ae74`); `06-VERIFICATION.md` regenerated `passed` 19/19; SECURITY 0 open.
 
 ### Roadmap Evolution
 
@@ -133,14 +136,14 @@ current_phase_name: Content Integration
 
 ## Session Continuity
 
-**Last session:** 2026-12-18T13:50:00Z
-**Stopped at:** Phase 05 complete, ready to plan Phase 6
+**Last session:** 2026-12-18T18:58:18.000Z
+**Stopped at:** Phase 06 complete, ready to plan Phase 7
 **Resume file:** None
 
 **Next session resume:**
 
-1. `/gsd-discuss-phase 6` (Content Integration — CONT-01..03), then `/gsd-plan-phase 6`.
-2. Open PRs for `feat/interaction` (triage 7 open findings in `03-REVIEW-DISPOSITION.md`), `feat/lighting` and `feat/audio` → trunk (squash per AGENTS.md §"Squash discipline" — review `git log --oneline main..HEAD` first).
+1. `/gsd-discuss-phase 7` (Custom Assets — no v1 reqs, Aseprite sprites), then `/gsd-plan-phase 7`.
+2. Open PRs for `feat/interaction` (triage 7 open findings in `03-REVIEW-DISPOSITION.md`), `feat/lighting`, `feat/audio`, and `feat/content-integration` → trunk (squash per AGENTS.md §"Squash discipline" — review `git log --oneline main..HEAD` first).
 
 **Resume anchor:** this file plus `.planning/ROADMAP.md` are enough to recover the full project state. Branches are named by intent/feature (AGENTS.md §"Branches & PRs") — this table's Branch column is the phase↔branch bookkeeping.
 
@@ -207,3 +210,8 @@ current_phase_name: Content Integration
 - [Phase 05]: Plan 04: lamp fade = elapsed factor on the existing refillVeil loop (LAMP_TOGGLE_MS 250), re-targeted from the current factor so mid-fade re-toggles are latest-wins; erase skipped below 0.01 — D-12 amended to lit sources only, flicker parks at zero
 - [Phase 05]: Plan 04: bulb darkening is three construction-time 10x10 0x2a2a2a rectangles at depth 18 riding 1 − factor — no per-toggle Graphics rebuild, buildRoom decor untouched (Phase 7 sprite swap surface)
 - [Phase 05]: Plan 04: CREDITS.md compiled 1:1 from the manifest chosen: column (12 PENDING rows until the file drop, key triangle 12:12:12); AUD-02 complete with the lamp clack — all six named SFX fire (D-05)
+- [Phase 06]: Astro 7 content collections live in src/content.config.ts with glob loader and zod schemas; projects/contact require href, skills omit it
+- [Phase 06]: Shared sortEntries helper in src/content/list.ts sorts ascending order then title.localeCompare, copies input, strips order, preserves href
+- [Phase 06]: entries.ts reduced to Entry type and CONTACT_NOTE; stub arrays removed once all four sinks read collections
+- [Phase 06]: CONTENT-MANIFEST.md records copy tone and enumerates all 16 seed entries as replace-before-verify checklist
+- [Phase 06]: Plan 02: phone rect height 10 reaches nightstand front; bedroom-lamp rect is the 8x8 bulb (LIGHTS centre - 4) to stop shadowing the phone approach

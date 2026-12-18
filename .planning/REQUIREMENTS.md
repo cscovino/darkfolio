@@ -45,9 +45,9 @@
 
 ### Content
 
-- [ ] **CONT-01**: Projects page lists 3+ projects as Markdown content-collection entries
-- [ ] **CONT-02**: Skills page lists 10+ skills as Markdown entries
-- [ ] **CONT-03**: Contact page shows email, GitHub, LinkedIn
+- [x] **CONT-01**: Projects page lists 3+ projects as Markdown content-collection entries
+- [x] **CONT-02**: Skills page lists 10+ skills as Markdown entries
+- [x] **CONT-03**: Contact page shows email, GitHub, LinkedIn
 
 ### Deployment
 
@@ -114,9 +114,9 @@ Roadmap-confirmed mapping. Every v1 requirement below maps to exactly one phase;
 | AUD-01      | Phase 5 — Audio               | Complete |
 | AUD-02      | Phase 5 — Audio               | Complete |
 | AUD-03      | Phase 5 — Audio               | Complete |
-| CONT-01     | Phase 6 — Content Integration | Pending |
-| CONT-02     | Phase 6 — Content Integration | Pending |
-| CONT-03     | Phase 6 — Content Integration | Pending |
+| CONT-01     | Phase 6 — Content Integration | Complete |
+| CONT-02     | Phase 6 — Content Integration | Complete |
+| CONT-03     | Phase 6 — Content Integration | Complete |
 | LAND-01     | Phase 8 — Polish & Deploy     | Pending |
 | LAND-02     | Phase 8 — Polish & Deploy     | Pending |
 | LAND-03     | Phase 8 — Polish & Deploy     | Pending |
