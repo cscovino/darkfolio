@@ -95,6 +95,12 @@ export class InteractionUI {
     uiCam.ignore(scene.children.list.filter((child) => child !== this.layer));
   }
 
+  // The only sanctioned way onto the zoom-1 layer: children adopted here render
+  // at screen scale and stay out of the world camera's ignore snapshot.
+  addLayerChild(child: Phaser.GameObjects.Container): void {
+    this.layer.add(child);
+  }
+
   showBadge(def: InteractableDef): void {
     if (this.badgeId !== def.id) {
       this.badgeId = def.id;

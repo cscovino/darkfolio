@@ -11,12 +11,15 @@ import {
   YARD_LAYOUT,
 } from '@/data/rooms';
 import { getCurrentRoom, setCurrentRoom } from '@/game/state/currentRoom';
+import { applyStoredMute } from '@/game/state/mute';
 import { DIALOG_HIDDEN_Y, InteractionUI } from '@/objects/InteractionUI';
 import { LightLayer } from '@/objects/Light';
+import { MuteIcon } from '@/objects/MuteIcon';
 import { Player, ensurePlayerTexture } from '@/objects/Player';
 import { buildBedroom } from '@/scenes/BedroomScene';
 import { buildOffice } from '@/scenes/OfficeScene';
 import { buildRoom } from '@/scenes/buildRoom';
+import { type AudioManager, audioEngine } from '@/systems/Audio';
 import { roomAt } from '@/systems/currentRoom';
 import type { Rect } from '@/systems/currentRoom';
 import {
@@ -55,7 +58,10 @@ export class LivingRoomScene extends Phaser.Scene {
   private wasd!: Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
   private keyE!: Phaser.Input.Keyboard.Key;
   private keyEsc!: Phaser.Input.Keyboard.Key;
+  private keyM!: Phaser.Input.Keyboard.Key;
+  private audio!: AudioManager;
   private ui!: InteractionUI;
+  private muteIcon: MuteIcon | null = null;
   private lighting!: LightLayer;
   private litElapsed = 0;
   private gliding = false;
@@ -95,11 +101,23 @@ export class LivingRoomScene extends Phaser.Scene {
     this.wasd = kb.addKeys('W,A,S,D') as LivingRoomScene['wasd'];
     this.keyE = kb.addKey('E');
     this.keyEsc = kb.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
+    this.keyM = kb.addKey('M');
+
+    this.audio = audioEngine(this.sound, globalThis.localStorage);
+    // SC#4/#5: a stored "1" means the house is silent from the first frame, so
+    // the read-back and the fade-free application both precede any sound.
+    applyStoredMute(globalThis.localStorage);
+    this.audio.applyMutedNow();
 
     // Constructed last: the UI camera ignores every child that exists at
     // construction time, so anything added after it would double-render.
     this.lighting = new LightLayer(this);
     this.ui = new InteractionUI(this);
+    // Built after InteractionUI so it can be adopted into the zoom-1 layer, and
+    // after the boot read-back so a stored mute paints the X-slash on frame one.
+    this.muteIcon = new MuteIcon(this, this.ui, () =>
+      this.toggleMuteAndRepaint(),
+    );
 
     // A shutdown mid-dialog, mid-overlay or mid-glide must not leave a stuck
     // mode, a running timer/tween or a disabled body behind. The window-level
@@ -140,6 +158,9 @@ export class LivingRoomScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     this.litElapsed += delta;
+    // The master fade runs in every mode, so "silence in ~0.2 s" holds while an
+    // overlay owns the keyboard focus.
+    this.audio.update(delta);
     this.lighting.update(
       this.litElapsed,
       { x: this.player.x, y: this.player.y },
@@ -150,6 +171,8 @@ export class LivingRoomScene extends Phaser.Scene {
     // a press during a glide is consumed, not buffered.
     const eDown = Phaser.Input.Keyboard.JustDown(this.keyE);
     const escDown = Phaser.Input.Keyboard.JustDown(this.keyEsc);
+    const mDown = Phaser.Input.Keyboard.JustDown(this.keyM);
+    if (mDown) this.toggleMuteAndRepaint();
 
     if (this.gliding) return;
 
@@ -342,6 +365,13 @@ export class LivingRoomScene extends Phaser.Scene {
       this.overlayCloseListener,
       { once: true },
     );
+  }
+
+  // D-25/D-26/D-27: the M key and the corner icon are the only two fingers on
+  // this trigger, so click and key can never desync.
+  private toggleMuteAndRepaint(): void {
+    this.audio.toggleMute();
+    this.muteIcon?.repaint();
   }
 
   private dismissPaused(): void {
