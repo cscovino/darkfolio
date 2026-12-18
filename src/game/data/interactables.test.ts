@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { INTERACTABLES } from './interactables';
-import { LIGHTS } from './lights';
+import { LAMP_BULBS, LIGHTS } from './lights';
 
 function row(id: string) {
   const found = INTERACTABLES.find((o) => o.id === id);
@@ -77,20 +77,27 @@ describe('lamp toggle rows', () => {
     }
   });
 
-  it('pins the living rect literal and derives office/bedroom from LIGHTS centres', () => {
+  it('pins living/office rects and matches the bedroom bulb footprint', () => {
     // Living: stored top-left literal; its centre (520,328) sits 4px off
     // the LIGHTS centre (520,324) by design — EXCLUDED from centre equality below.
     expect(row('living-lamp').rect).toEqual({ x: 512, y: 320, w: 16, h: 16 });
-    // Office + bedroom: top-left == LIGHTS centre − 8, derived in-test (coordinate contract).
-    for (const id of ['office-lamp', 'bedroom-lamp']) {
-      const light = LIGHTS.find((l) => l.id === id);
-      if (!light) throw new Error(`light '${id}' missing`);
-      expect(row(id).rect).toEqual({
-        x: light.x - 8,
-        y: light.y - 8,
-        w: 16,
-        h: 16,
-      });
-    }
+    const office = LIGHTS.find((l) => l.id === 'office-lamp');
+    if (!office) throw new Error("light 'office-lamp' missing");
+    expect(row('office-lamp').rect).toEqual({
+      x: office.x - 8,
+      y: office.y - 8,
+      w: 16,
+      h: 16,
+    });
+    // Bedroom: the visible 8×8 bulb rect, LIGHTS centre − 4.
+    const bedroom = LIGHTS.find((l) => l.id === 'bedroom-lamp');
+    if (!bedroom) throw new Error("light 'bedroom-lamp' missing");
+    expect(row('bedroom-lamp').rect).toEqual({
+      x: bedroom.x - 4,
+      y: bedroom.y - 4,
+      w: 8,
+      h: 8,
+    });
+    expect(row('bedroom-lamp').rect).toEqual(LAMP_BULBS['bedroom-lamp']);
   });
 });
