@@ -1,4 +1,4 @@
-import type { RoomId } from '@/systems/currentRoom';
+import type { Rect, RoomId } from '@/systems/currentRoom';
 import { TILE } from './rooms';
 
 export type LightKind = 'lamp' | 'screen';
@@ -22,6 +22,10 @@ export const TORCH_TINT_ALPHA = 0.14;
 export const TORCH_LOBE_OFFSET = 20;
 export const TORCH_LOBE_SCALE = 0.7;
 export const TORCH_LOBE_ALPHA = 0.5;
+
+// D-15: pool-fade + bulb-darken window for a lamp flip (midpoint of the 0.2–0.3 s
+// band; UAT-tunable). Kept separate from the room-crossfade FADE_MS.
+export const LAMP_TOGGLE_MS = 250;
 
 const WARM = 0xffa500;
 const COLD = 0x6b8fbf;
@@ -73,3 +77,13 @@ export const LIGHTS: LightDef[] = [
     kind: 'lamp',
   },
 ];
+
+// Dark-overlay rects over the three amber 8×8 bulb decor hints, centre→top-left:
+// room origin + decor tuple − half (living (320,240)+(200,84)−4; office
+// (320,0)+(56,24)−4; bedroom (0,240)+(128,32)−4). lighting.test pins LIGHTS
+// centres to these same tuples, so these rects ride that contract. Keys == lamp ids.
+export const LAMP_BULBS: Record<string, Rect> = {
+  'living-lamp': { x: 516, y: 320, w: 8, h: 8 },
+  'office-lamp': { x: 372, y: 20, w: 8, h: 8 },
+  'bedroom-lamp': { x: 124, y: 268, w: 8, h: 8 },
+};

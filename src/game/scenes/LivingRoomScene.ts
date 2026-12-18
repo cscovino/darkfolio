@@ -11,6 +11,7 @@ import {
   YARD_LAYOUT,
 } from '@/data/rooms';
 import { getCurrentRoom, setCurrentRoom } from '@/game/state/currentRoom';
+import { toggleLamp } from '@/game/state/lamps';
 import { applyStoredMute } from '@/game/state/mute';
 import { DIALOG_HIDDEN_Y, InteractionUI } from '@/objects/InteractionUI';
 import { LightLayer } from '@/objects/Light';
@@ -72,6 +73,15 @@ function defById(id: string): InteractableDef {
   const found = INTERACTABLES.find((o) => o.id === id);
   if (!found) throw new Error(`interactables: '${id}' row missing`);
   return found;
+}
+
+// Both dialog fields present ⇒ the row can talk. TS cannot narrow an object
+// through a property `&&` guard, so this predicate is the one proof the
+// startInteraction call site needs; the else-branch rows are toggles.
+type DialogDef = InteractableDef & { speakerTag: string; dialogPool: string[] };
+
+function isDialogRow(obj: InteractableDef): obj is DialogDef {
+  return obj.dialogPool !== undefined && obj.speakerTag !== undefined;
 }
 
 type InteractionMode =
@@ -348,7 +358,11 @@ export class LivingRoomScene extends Phaser.Scene {
       if (near) {
         this.ui.showBadge(near);
         this.mode = 'prompt';
-        if (eDown) this.startInteraction(near);
+        // D-14: dialog objects (both fields present) type; toggles flip a switch.
+        if (eDown) {
+          if (isDialogRow(near)) this.startInteraction(near);
+          else this.toggleLampPress(near);
+        }
       } else {
         this.ui.hideBadge();
         this.mode = 'idle';
@@ -396,7 +410,19 @@ export class LivingRoomScene extends Phaser.Scene {
     });
   }
 
-  private startInteraction(obj: InteractableDef): void {
+  // D-14/D-15: a switch is a switch — flip the state, clack, fade the light.
+  // No dialog, no visit count, no mode change, no movement lock; the badge
+  // legitimately stays while in reach and the next frame re-shows it.
+  // Re-toggle is immediate because nothing gates it.
+  private toggleLampPress(obj: InteractableDef): void {
+    toggleLamp(obj.id);
+    this.audio.play('lamp_clack');
+    this.lighting.toggleLamp(obj.id);
+  }
+
+  // The toggle branch above is the only guard: a row reaching here provably
+  // carries both dialog fields, so the call sites stay total (PATTERNS ripple).
+  private startInteraction(obj: DialogDef): void {
     // D-22: the ANSWER press rings immediately with the dialog; the attract
     // burst continues independently while the player stays in radius.
     if (obj.id === 'phone') this.audio.play('phone_ring');
