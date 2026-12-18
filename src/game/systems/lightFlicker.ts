@@ -13,7 +13,7 @@ export function hashSeed(id: string): number {
   return h >>> 0;
 }
 
-function hash32(seed: number, n: number): number {
+export function hash32(seed: number, n: number): number {
   let h = seed ^ Math.imul(n + 1, 0x9e3779b9);
   h ^= h >>> 15;
   h = Math.imul(h, 0x2c1b3c6d);

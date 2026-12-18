@@ -20,6 +20,7 @@ import { buildBedroom } from '@/scenes/BedroomScene';
 import { buildOffice } from '@/scenes/OfficeScene';
 import { buildRoom } from '@/scenes/buildRoom';
 import { type AudioManager, audioEngine } from '@/systems/Audio';
+import { CREAK_FILES, creakDelayMs } from '@/systems/creaks';
 import { roomAt } from '@/systems/currentRoom';
 import type { Rect } from '@/systems/currentRoom';
 import {
@@ -29,6 +30,7 @@ import {
   SLIDE_IN_MS,
   SLIDE_OUT_MS,
   actionDuringTyping,
+  blipAt,
   revealCount,
   stateAfterTyping,
 } from '@/systems/dialog';
@@ -39,9 +41,15 @@ import {
   triggeredSide,
 } from '@/systems/doorGlide';
 import type { DoorDef, DoorSide } from '@/systems/doorGlide';
+import { advanceStep } from '@/systems/footsteps';
+import { hashSeed } from '@/systems/lightFlicker';
 import { nearestInRange } from '@/systems/proximity';
+import { surfaceAt } from '@/systems/surfaces';
 import { incrementVisit, variantFor } from '@/systems/variants';
 import Phaser from 'phaser';
+
+// Stable across sessions: the house settles the same way every load (D-11).
+const CREAK_SEED = hashSeed('house-creaks');
 
 type InteractionMode =
   | 'idle'
@@ -64,12 +72,17 @@ export class LivingRoomScene extends Phaser.Scene {
   private muteIcon: MuteIcon | null = null;
   private lighting!: LightLayer;
   private litElapsed = 0;
+  private prevPx = 0;
+  private prevPy = 0;
+  private creakIndex = 0;
+  private creakDueAt = 0;
   private gliding = false;
   private mode: InteractionMode = 'idle';
   private activeObject: InteractableDef | null = null;
   private dialogText = '';
   private statusLine = '';
   private typedElapsed = 0;
+  private typedReveal = -1;
   private cueTimer: Phaser.Time.TimerEvent | null = null;
   private overlayCloseListener: (() => void) | null = null;
 
@@ -90,6 +103,10 @@ export class LivingRoomScene extends Phaser.Scene {
     this.player = new Player(this, SPAWN_X, SPAWN_Y);
     this.physics.add.collider(this.player, this.solids);
     this.physics.world.setBounds(0, 0, WORLD_W, WORLD_H);
+    this.prevPx = this.player.x;
+    this.prevPy = this.player.y;
+    this.creakIndex = 0;
+    this.creakDueAt = creakDelayMs(CREAK_SEED, 0);
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, WORLD_W, WORLD_H);
@@ -167,6 +184,27 @@ export class LivingRoomScene extends Phaser.Scene {
       this.player.getFacing(),
     );
 
+    // D-17: steps ride measured displacement, and this block sits above the
+    // gliding early-return so a glide-carried player steps too.
+    const moved = Math.hypot(
+      this.player.x - this.prevPx,
+      this.player.y - this.prevPy,
+    );
+    this.prevPx = this.player.x;
+    this.prevPy = this.player.y;
+    if (advanceStep(moved)) {
+      this.audio.play(`footstep_${surfaceAt(this.player.x, this.player.y)}`);
+    }
+
+    // D-11: the house settles on its own clock — due-check on the accumulated
+    // litElapsed, at most one creak per frame, gaps replay identically.
+    if (this.litElapsed >= this.creakDueAt) {
+      this.audio.play(CREAK_FILES[this.creakIndex % CREAK_FILES.length]);
+      this.creakIndex++;
+      this.creakDueAt =
+        this.litElapsed + creakDelayMs(CREAK_SEED, this.creakIndex);
+    }
+
     // JustDown edges kill OS key-repeat (D-29); read before the glide gate so
     // a press during a glide is consumed, not buffered.
     const eDown = Phaser.Input.Keyboard.JustDown(this.keyE);
@@ -179,7 +217,6 @@ export class LivingRoomScene extends Phaser.Scene {
     if (this.mode === 'typing') {
       const text = this.dialogText;
       this.typedElapsed += delta;
-      this.ui.setReveal(revealCount(this.typedElapsed, text.length));
       const action = actionDuringTyping(eDown, escDown);
       if (action === 'cancel') {
         // Slide out from wherever the box is (kill the in-flight slide-in so
@@ -190,10 +227,19 @@ export class LivingRoomScene extends Phaser.Scene {
         this.dismissPaused();
         return;
       }
-      if (action === 'skip' || this.typedElapsed >= text.length * CHAR_MS) {
-        this.ui.setReveal(text.length);
-        this.finishTyping();
+      // Skip lands the terminal count through the same compare, so an E-skip
+      // gets at most one landing tick and held frames never re-tick (D-23).
+      const done =
+        action === 'skip' || this.typedElapsed >= text.length * CHAR_MS;
+      const reveal = done
+        ? text.length
+        : revealCount(this.typedElapsed, text.length);
+      if (reveal !== this.typedReveal) {
+        this.typedReveal = reveal;
+        if (blipAt(reveal)) this.audio.play('type_blip');
       }
+      this.ui.setReveal(reveal);
+      if (done) this.finishTyping();
       return;
     }
 
@@ -255,6 +301,7 @@ export class LivingRoomScene extends Phaser.Scene {
 
   private startGlide(door: DoorDef, side: DoorSide): void {
     this.gliding = true;
+    this.audio.play('door_creak'); // D-19: hinge creak on departure only, no arrival thud
     this.ui.hideBadge();
     this.player.setVelocity(0, 0);
     const body = this.player.body as Phaser.Physics.Arcade.Body;
@@ -289,6 +336,7 @@ export class LivingRoomScene extends Phaser.Scene {
     // The box spends the first 250ms rising from below the frame; charging
     // reveal time against that window exposed characters before they were visible.
     this.typedElapsed = -SLIDE_IN_MS;
+    this.typedReveal = -1;
     this.player.setVelocity(0, 0);
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     body.enable = false;
@@ -331,6 +379,10 @@ export class LivingRoomScene extends Phaser.Scene {
 
   private handoffToOverlay(obj: InteractableDef): void {
     if (this.mode !== 'handoff') return;
+    // D-20: the boot lands on the handoff tween itself — dialog retreats, the
+    // panel is told to rise — so an E-skip during typing can never clip it.
+    // Only the CRT host boots; bookshelf/phone get no extra noise.
+    if (obj.id === 'computer') this.audio.play('computer_boot');
     this.tweens.add({
       targets: this.ui.dialogBox,
       y: DIALOG_HIDDEN_Y,
