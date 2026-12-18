@@ -26,6 +26,9 @@ The portfolio is the experience — observable behavior (walking, interacting, o
 - ✓ **LITE-01**: Rooms render 70% dark; player has a 2.5-tile radius warm-yellow light — Phase 4
 - ✓ **LITE-02**: Lamp / computer / TV lights render with their respective colors — Phase 4
 - ✓ **LITE-03**: Lamps flicker subtly — Phase 4
+- ✓ **AUD-01**: Ambient loops (house drone, wind) play from boot — Phase 5
+- ✓ **AUD-02**: Footsteps, door, computer-boot, phone-ring, lamp toggle, TV-static play on trigger — Phase 5
+- ✓ **AUD-03**: Mute toggle (corner button + M key) silences all audio and persists across reloads — Phase 5
 
 ### Active
 
@@ -33,11 +36,6 @@ Landing & shell
 - [ ] **LAND-01**: Visitor sees a game canvas on the landing page (no scroll-first portfolio)
 - [ ] **LAND-02**: Game loads within 5 seconds on a desktop browser
 - [ ] **LAND-03**: Mobile visitors see a blocking "play on desktop" overlay
-
-Audio
-- [ ] **AUD-01**: Ambient loops (house drone, wind) play from boot
-- [ ] **AUD-02**: Footsteps, door, computer-boot, phone-ring, lamp toggle, TV-static play on trigger
-- [ ] **AUD-03**: Mute toggle (corner button + M key) silences all audio and persists across reloads
 
 Content
 - [ ] **CONT-01**: Projects page lists 3+ projects as Markdown content-collection entries
@@ -129,4 +127,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state.
 
 ---
-*Last updated: 2026-11-10 after Phase 4*
+*Last updated: 2026-12-18 after Phase 5*

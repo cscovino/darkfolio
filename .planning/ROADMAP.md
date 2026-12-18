@@ -15,7 +15,7 @@
 - [x] **Phase 2: Multi-Room** — Three 20×15 rooms (Living, Office, Bedroom) connected by slide-transition doors (completed 2026-10-21)
 - [x] **Phase 3: Interaction** — E-key prompts, typewriter dialog, CRT overlays (Projects/Skills/Contact), revisit variants (completed 2026-10-26)
 - [x] **Phase 4: Lighting** — 70% darkness, player torch, colored lamp / computer / TV lights, subtle flicker (completed 2026-11-10)
-- [ ] **Phase 5: Audio** — Ambient loops, contextual SFX, mute toggle (corner button + M key) persisting across reloads
+- [x] **Phase 5: Audio** — Ambient loops, contextual SFX, mute toggle (corner button + M key) persisting across reloads (completed 2026-12-18)
 - [ ] **Phase 6: Content Integration** — Projects / Skills / Contact pages wired into Astro content collections + in-game overlays
 - [ ] **Phase 7: Custom Assets** — Aseprite character, tileset, furniture, UI sprites replace placeholders
 - [ ] **Phase 8: Polish & Deploy** — Title / loading / mobile-blocking screens, SEO, GitHub Pages at `/darkfolio/`
@@ -253,7 +253,18 @@ Phase 2 ────┼──→ Phase 4: Lighting    ────┤
   4. Mute state persists across page reloads (read back from `localStorage` on boot)
   5. Toggling mute on then reloading the page leaves the house silent
 
-**Plans**: TBD
+**Plans**: 4
+**Wave 1**
+- [x] 05-01-PLAN.md — tracer: manifest → dual-format preload → ambient bed on gate gesture → master mute (M key) → localStorage persistence, + corner MuteIcon (AUD-01, AUD-03)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 05-02-PLAN.md — footstep pipeline (displacement + rug surfaces), door-creak / computer-boot / typewriter-blip edge hooks, seeded sparse creaks (AUD-02)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 05-03-PLAN.md — shared proximity ramp engine: TV static distance loop + phone attract-rings + interaction-start ring (AUD-02)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [x] 05-04-PLAN.md — three lamp TOGGLE rows + dialog retirement + pool fade / bulb darken + lamp state + CREDITS.md compile + phase sweep (AUD-02)
 
 ---
 
@@ -341,7 +352,7 @@ Phase 2 ────┼──→ Phase 4: Lighting    ────┤
 | 2. Multi-Room                | 2/2 | Complete    | 2026-10-21 |
 | 3. Interaction               | 5/5 | Complete    | 2026-10-26 |
 | 4. Lighting                  | 4/4 | Complete    | 2026-11-10 |
-| 5. Audio                     | 0/? | Not started            | - |
+| 5. Audio                     | 4/4 | Complete    | 2026-12-18 |
 | 6. Content Integration       | 0/? | Not started            | - |
 | 7. Custom Assets             | 0/? | Not started            | - |
 | 8. Polish & Deploy           | 0/? | Not started            | - |
@@ -366,9 +377,9 @@ Phase 2 ────┼──→ Phase 4: Lighting    ────┤
 | LITE-01 | Phase 4 | Complete |
 | LITE-02 | Phase 4 | Complete |
 | LITE-03 | Phase 4 | Complete |
-| AUD-01  | Phase 5 | Pending |
-| AUD-02  | Phase 5 | Pending |
-| AUD-03  | Phase 5 | Pending |
+| AUD-01  | Phase 5 | Complete |
+| AUD-02  | Phase 5 | Complete |
+| AUD-03  | Phase 5 | Complete |
 | CONT-01 | Phase 6 | Pending |
 | CONT-02 | Phase 6 | Pending |
 | CONT-03 | Phase 6 | Pending |
