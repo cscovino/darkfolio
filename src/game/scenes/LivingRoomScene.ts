@@ -36,7 +36,6 @@ import {
   SLIDE_IN_MS,
   SLIDE_OUT_MS,
   actionDuringTyping,
-  blipAt,
   revealCount,
   stateAfterTyping,
 } from '@/systems/dialog';
@@ -115,13 +114,13 @@ export class LivingRoomScene extends Phaser.Scene {
   private tvLoop: LoopHandle | null = null;
   private phoneDef = defById('phone');
   private phoneBurstTimer: Phaser.Time.TimerEvent | null = null;
+  private blipLoop: LoopHandle | null = null;
   private gliding = false;
   private mode: InteractionMode = 'idle';
   private activeObject: InteractableDef | null = null;
   private dialogText = '';
   private statusLine = '';
   private typedElapsed = 0;
-  private typedReveal = -1;
   private cueTimer: Phaser.Time.TimerEvent | null = null;
   private overlayCloseListener: (() => void) | null = null;
 
@@ -181,10 +180,12 @@ export class LivingRoomScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.cueTimer?.remove(false);
       this.cueTimer = null;
-      // The retained loop lives on the engine, which outlives the scene — a
-      // shutdown inside the TV radius must drop it like a radius exit would.
+      // The retained loops live on the engine, which outlives the scene — a
+      // shutdown inside a radius or mid-typing must drop them like an exit.
       this.audio.stopLoop(this.tvLoop);
       this.tvLoop = null;
+      this.audio.stopLoop(this.blipLoop);
+      this.blipLoop = null;
       this.time.removeAllEvents();
       this.tweens.killTweensOf(this.ui.dialogBox);
       this.tweens.killTweensOf(this.player);
@@ -237,12 +238,21 @@ export class LivingRoomScene extends Phaser.Scene {
     this.prevPy = this.player.y;
     if (advanceStep(moved)) {
       this.audio.play(`footstep_${surfaceAt(this.player.x, this.player.y)}`);
+    } else if (moved === 0) {
+      // Idle frames clip the step tail: a file longer than the step interval
+      // keeps walking for the player after they already stopped.
+      this.audio.stopKey('footstep_hard');
+      this.audio.stopKey('footstep_soft');
     }
 
     // D-11: the house settles on its own clock — due-check on the accumulated
     // litElapsed, at most one creak per frame, gaps replay identically.
     if (this.litElapsed >= this.creakDueAt) {
-      this.audio.play(CREAK_FILES[this.creakIndex % CREAK_FILES.length]);
+      // Max bus level: the distance filter makes them sit low by design, and
+      // bus level alone kept them inaudible over the bed.
+      this.audio.play(CREAK_FILES[this.creakIndex % CREAK_FILES.length], {
+        volume: 1.0,
+      });
       this.creakIndex++;
       this.creakDueAt =
         this.litElapsed + creakDelayMs(CREAK_SEED, this.creakIndex);
@@ -296,6 +306,12 @@ export class LivingRoomScene extends Phaser.Scene {
     if (this.gliding) return;
 
     if (this.mode === 'typing') {
+      // D-23 revised at retest: type_blip ships as a multi-second typing
+      // texture, so it rides one retained loop for the whole run — TV shape:
+      // re-armed after a mute, never stacked per character.
+      if (!this.blipLoop) {
+        this.blipLoop = this.audio.startLoop('type_blip', SFX_VOL);
+      }
       const text = this.dialogText;
       this.typedElapsed += delta;
       const action = actionDuringTyping(eDown, escDown);
@@ -308,20 +324,17 @@ export class LivingRoomScene extends Phaser.Scene {
         this.dismissPaused();
         return;
       }
-      // Skip lands the terminal count through the same compare, so an E-skip
-      // gets at most one landing tick and held frames never re-tick (D-23).
       const done =
         action === 'skip' || this.typedElapsed >= text.length * CHAR_MS;
-      const reveal = done
-        ? text.length
-        : revealCount(this.typedElapsed, text.length);
-      if (reveal !== this.typedReveal) {
-        this.typedReveal = reveal;
-        if (blipAt(reveal)) this.audio.play('type_blip');
-      }
-      this.ui.setReveal(reveal);
+      this.ui.setReveal(
+        done ? text.length : revealCount(this.typedElapsed, text.length),
+      );
       if (done) this.finishTyping();
       return;
+    }
+    if (this.blipLoop) {
+      this.audio.stopLoop(this.blipLoop);
+      this.blipLoop = null;
     }
 
     // handoff/overlay/paused skip this whole block: no handleInput, no door
@@ -436,7 +449,6 @@ export class LivingRoomScene extends Phaser.Scene {
     // The box spends the first 250ms rising from below the frame; charging
     // reveal time against that window exposed characters before they were visible.
     this.typedElapsed = -SLIDE_IN_MS;
-    this.typedReveal = -1;
     this.player.setVelocity(0, 0);
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     body.enable = false;

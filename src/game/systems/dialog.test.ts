@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   AUTO_DISMISS_MS,
-  BLIP_EVERY,
   CHAR_MS,
   READ_HOLD_MS,
   SLIDE_IN_MS,
   SLIDE_OUT_MS,
   actionDuringTyping,
-  blipAt,
   revealCount,
   stateAfterTyping,
 } from './dialog';
@@ -74,23 +72,5 @@ describe('actionDuringTyping', () => {
 
   it('does nothing without a key press', () => {
     expect(actionDuringTyping(false, false)).toBe('none');
-  });
-});
-
-describe('blipAt', () => {
-  it('pins the every-few-characters cadence', () => {
-    expect(BLIP_EVERY).toBe(3);
-  });
-
-  it('is silent when nothing is revealed', () => {
-    expect(blipAt(0)).toBe(false);
-  });
-
-  it('ticks on every BLIP_EVERY-th character only', () => {
-    expect(blipAt(1)).toBe(false);
-    expect(blipAt(2)).toBe(false);
-    expect(blipAt(3)).toBe(true);
-    expect(blipAt(4)).toBe(false);
-    expect(blipAt(6)).toBe(true);
   });
 });

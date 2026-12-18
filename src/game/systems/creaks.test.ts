@@ -9,9 +9,9 @@ import { hashSeed } from './lightFlicker';
 import { variantFor } from './variants';
 
 describe('creakDelayMs', () => {
-  it('pins the 20–45 s band', () => {
-    expect(CREAK_MIN_MS).toBe(20000);
-    expect(CREAK_MAX_MS).toBe(45000);
+  it('pins the 30–50 s band', () => {
+    expect(CREAK_MIN_MS).toBe(30000);
+    expect(CREAK_MAX_MS).toBe(50000);
   });
 
   it('stays inside the band for the first 50 events', () => {

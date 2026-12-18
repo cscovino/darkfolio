@@ -116,8 +116,9 @@ describe('fadeNext', () => {
 
 // The engine is a module singleton, so one fake manager backs every case;
 // vitest isolates files, keeping this engine and mute state private to here.
+const fake = makeFakeEngine();
+
 describe('proximity loop lifecycle', () => {
-  const fake = makeFakeEngine();
   let loop: LoopHandle | null = null;
 
   it('starts one retained instance and returns it without replaying', () => {
@@ -163,5 +164,21 @@ describe('proximity loop lifecycle', () => {
     expect(ring).not.toBeNull();
     expect(fake.sounds).toHaveLength(before + 1);
     fake.engine.stopLoop(ring);
+  });
+});
+
+describe('one-shot play', () => {
+  it('restarts a key instead of stacking instances (latest wins)', () => {
+    const before = fake.sounds.length;
+    fake.engine.play('phone_ring');
+    fake.engine.play('phone_ring');
+    expect(fake.sounds).toHaveLength(before + 2);
+    const [first, second] = fake.sounds.slice(-2);
+    expect(first.isPlaying).toBe(false);
+    expect(second.isPlaying).toBe(true);
+
+    fake.engine.stopKey('phone_ring');
+    expect(second.isPlaying).toBe(false);
+    expect(() => fake.engine.stopKey('no_such_key')).not.toThrow();
   });
 });

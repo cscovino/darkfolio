@@ -23,6 +23,7 @@ export const SFX_KEYS = [
 export type AudioManager = {
   startAmbient(): void;
   play(key: string, extra?: Phaser.Types.Sound.SoundConfig): void;
+  stopKey(key: string): void;
   startLoop(key: string, volume: number): LoopHandle | null;
   stopLoop(handle: LoopHandle | null): void;
   isLoopPlaying(handle: LoopHandle | null): boolean;
@@ -80,6 +81,7 @@ function createEngine(
 ): AudioManager {
   const loops: Phaser.Sound.BaseSound[] = [];
   const proximityLoops = new Map<string, LoopHandle>();
+  const oneshots = new Map<string, Phaser.Sound.BaseSound>();
   let target = 1;
   let proofOfLife = false;
   let started = false;
@@ -102,9 +104,20 @@ function createEngine(
     applyMutedNow();
   }
 
+  // Latest-wins per key: a file longer than its own trigger interval (a step
+  // every ~400 ms, a ring burst every 6 s) stacks instances into mud.
+  // BaseSoundManager has no typed get() — same .d.ts gap class as the
+  // volume accessor — so the engine tracks each key's live instance itself.
   function play(key: string, extra?: Phaser.Types.Sound.SoundConfig): void {
     if (isMuted() || !loaded(key)) return;
-    sound.play(key, { volume: SFX_VOL, ...extra });
+    oneshots.get(key)?.stop();
+    const oneShot = sound.add(key, { volume: SFX_VOL, ...extra });
+    oneShot.play();
+    oneshots.set(key, oneShot);
+  }
+
+  function stopKey(key: string): void {
+    oneshots.get(key)?.stop();
   }
 
   // Retained-loop API for the proximity surfaces (D-21/D-22): one instance per
@@ -186,6 +199,7 @@ function createEngine(
   return {
     startAmbient,
     play,
+    stopKey,
     startLoop,
     stopLoop,
     isLoopPlaying,
