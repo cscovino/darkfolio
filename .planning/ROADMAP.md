@@ -16,7 +16,7 @@
 - [x] **Phase 3: Interaction** — E-key prompts, typewriter dialog, CRT overlays (Projects/Skills/Contact), revisit variants (completed 2026-10-26)
 - [x] **Phase 4: Lighting** — 70% darkness, player torch, colored lamp / computer / TV lights, subtle flicker (completed 2026-11-10)
 - [x] **Phase 5: Audio** — Ambient loops, contextual SFX, mute toggle (corner button + M key) persisting across reloads (completed 2026-12-18)
-- [ ] **Phase 6: Content Integration** — Projects / Skills / Contact pages wired into Astro content collections + in-game overlays
+- [x] **Phase 6: Content Integration** — Projects / Skills / Contact pages wired into Astro content collections + in-game overlays (completed 2026-12-18)
 - [ ] **Phase 7: Custom Assets** — Aseprite character, tileset, furniture, UI sprites replace placeholders
 - [ ] **Phase 8: Polish & Deploy** — Title / loading / mobile-blocking screens, SEO, GitHub Pages at `/darkfolio/`
 
@@ -287,7 +287,9 @@ Phase 2 ────┼──→ Phase 4: Lighting    ────┤
   5. The in-game Bookshelf overlay shows the same content as `/skills`
   6. The in-game Phone overlay shows the same content as `/contact`
 
-**Plans**: TBD
+**Plans**: 2
+- [x] 06-01-PLAN.md — content collections (projects/skills/contact) + shared sort helper + standalone routes & overlay slots reading the same source (CONT-01, CONT-02, CONT-03)
+- [x] 06-02-PLAN.md — restore Bedroom phone selection over the lamp hit rect + update rect contracts (G-06-1) (CONT-03)
 
 **UI hint**: yes (CRT overlay slides astro pages up over the canvas)
 
@@ -353,7 +355,7 @@ Phase 2 ────┼──→ Phase 4: Lighting    ────┤
 | 3. Interaction               | 5/5 | Complete    | 2026-10-26 |
 | 4. Lighting                  | 4/4 | Complete    | 2026-11-10 |
 | 5. Audio                     | 4/4 | Complete    | 2026-12-18 |
-| 6. Content Integration       | 0/? | Not started            | - |
+| 6. Content Integration       | 2/2 | Complete    | 2026-12-18 |
 | 7. Custom Assets             | 0/? | Not started            | - |
 | 8. Polish & Deploy           | 0/? | Not started            | - |
 
